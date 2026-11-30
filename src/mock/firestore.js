@@ -85,6 +85,8 @@ const randomId = () => Math.random().toString(36).slice(2, 12) + Math.random().t
 
 // --- References -----------------------------------------------------------------
 
+export function initializeFirestore(app) { return getFirestore(app); }
+
 export function getFirestore() {
   return { type: 'firestore' };
 }

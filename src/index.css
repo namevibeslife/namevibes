@@ -215,3 +215,5 @@ html:not([lang="en"]) :is(h1, h2, h3) { overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   html:not([lang="en"]) h1 { font-size: clamp(1.7rem, 8.2vw, 2.4rem); line-height: 1.35; }
 }
+
+@keyframes nvspin{to{transform:rotate(360deg)}}

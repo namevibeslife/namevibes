@@ -22,7 +22,18 @@ const b64url = (data) => {
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 
+// Google access tokens last 1 hour; reuse one for 50 minutes instead of signing a new one on every request.
+const tokenCache = new Map();
 export async function accessToken(account, scope = 'https://www.googleapis.com/auth/datastore') {
+  const cacheId = `${account.client_email}|${scope}`;
+  const hit = tokenCache.get(cacheId);
+  if (hit && hit.expires > Date.now()) return hit.token;
+  const token = await mintAccessToken(account, scope);
+  tokenCache.set(cacheId, { token, expires: Date.now() + 50 * 60 * 1000 });
+  return token;
+}
+
+async function mintAccessToken(account, scope) {
   const now = Math.floor(Date.now() / 1000);
   const unsigned = `${b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${b64url(JSON.stringify({
     iss: account.client_email,

@@ -4,7 +4,12 @@
 //   GET /api/pricing                -> { countries: [{ code, name }] }
 //   GET /api/pricing?country=SE     -> { pricing: { countryCode, countryName, currency, symbol, price,
 //                                       referralDiscount, taxPercent } | null }
-import { json, firestore } from '../_lib/server.js';
+import { json as plainJson, firestore } from '../_lib/server.js';
+
+// Public prices change rarely: let Cloudflare and browsers reuse an answer for 5 minutes.
+const json = (body, status = 200) => status === 200
+  ? new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=300' } })
+  : plainJson(body, status);
 
 const hasPrice = (s) => [s.price, s.familyPrice].some((n) => Number.isFinite(Number(n)) && Number(n) > 0);
 
@@ -37,6 +42,6 @@ export async function onRequestGet({ request, env }) {
       }
     });
   } catch {
-    return json({ countries: [], pricing: null }, 200);
+    return plainJson({ countries: [], pricing: null }, 200); // failures are never cached
   }
 }
