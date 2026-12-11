@@ -1,3 +1,9 @@
+## DiarySUTRA personal life diary - 11 December 2026 (NOT pushed or deployed)
+
+- New feature at `/diary` (paid-plan guard), code in `src/diary/`, page `src/pages/DiarySutra.jsx`, full notes in docs/diarysutra.md. Five tabs (My Diary, My Dasha, My Timeline, My Patterns, My Life Insights) under a permanent Dasha/Hora/Muhurat header. Astronomy is self-contained (Meeus Moon, Lahiri); Hora/Muhurat reuse `panchangEngine.js`.
+- Data: `users/{uid}/diary/*` and `users/{uid}/diarySettings/main`; owner-only rules added to `firestore.rules` (admins excluded) and NOT published by me. Analytics only from the user's own entries, minimum 5 per group, always with counts; AI is opt-in and only hands a prompt to the user's own AI tab.
+- Tests: `npm run test:diary` (35) and a 42-step mock-mode browser run. English only (no locale keys). Not verified: live Firestore, live Open-Meteo search, voice and photo on a phone. Not built: biometric lock, push reminders, server-side AI.
+
 ## Merchandise (print-on-demand) module - 23 November 2026 (branch `merch`, NOT pushed, deployed or published)
 
 - Spec: NAMASUTRA_Global_Merchandise_Feature_Development_Plan.pdf + CLAUDE_CODE_PROMPT_Merchandise_v2.md (the prompt wins where they differ). Backend = Cloudflare Pages Functions (`functions/api/merch/`), NOT Firebase Cloud Functions (the repo has none). Payments reuse Razorpay (INR) and PayPal via `resolveGateway`; the repo has no Stripe, so none was added.

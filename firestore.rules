@@ -81,6 +81,17 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid == uid;
         allow delete: if signedIn() && request.auth.uid == uid;
       }
+
+      // DiarySUTRA: private to the account owner. Administrators are deliberately NOT allowed to read these.
+      match /diary/{entryId} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.text is string && request.resource.data.text.size() <= 4000
+          && request.resource.data.eventAt is number;
+      }
+      match /diarySettings/{docId} {
+        allow read, write: if signedIn() && request.auth.uid == uid && docId == 'main';
+      }
     }
 
     match /payments/{paymentId} {

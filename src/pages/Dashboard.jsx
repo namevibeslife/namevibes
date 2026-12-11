@@ -167,7 +167,7 @@ export default function Dashboard() {
         {/* Knowledge Base Cards */}
         <div className="mb-8">
           <h3 className="text-2xl font-bold text-gray-800 mb-4">{t('dashboard.knowledgeBase')}</h3>
-          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
             {/* Zodiac Name Guide */}
             <div
               onClick={() => navigate('/zodiac-syllables')}
@@ -240,6 +240,23 @@ export default function Dashboard() {
               <div className="flex justify-center">
                 <span className="text-brand-600 font-semibold flex items-center gap-2">
                   {t('dashboard.horaCta')} <ArrowRight size={18} />
+                </span>
+              </div>
+            </div>
+
+            {/* DiarySUTRA */}
+            <div
+              onClick={() => navigate('/diary')}
+              className="bg-transparent rounded-2xl p-8 transition cursor-pointer kb-card"
+            >
+              <div className="text-5xl mb-4 text-center">📖</div>
+              <h3 className="text-2xl font-bold text-gray-800 mb-3 text-center">DiarySUTRA</h3>
+              <p className="text-gray-600 text-center mb-4">
+                Record your days, see your Dasha and Hora, and discover your own patterns.
+              </p>
+              <div className="flex justify-center">
+                <span className="text-brand-600 font-semibold flex items-center gap-2">
+                  Open my diary <ArrowRight size={18} />
                 </span>
               </div>
             </div>

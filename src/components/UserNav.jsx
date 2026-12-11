@@ -17,7 +17,7 @@ const explore = [
   ['nav.analyze', '/analyze'], ['nav.family', '/family'],
   ['nav.insights', '/element-insights'],
   ['nav.numerology', '/numerology-calculator'],
-  ['nav.zodiac', '/zodiac-syllables'], ['nav.hora', '/hora-muhurat'],
+  ['nav.zodiac', '/zodiac-syllables'], ['nav.hora', '/hora-muhurat'], ['DiarySUTRA', '/diary'],
   ['nav.merch', '/merch'], ['nav.bloodGroup', '/merch/blood-group'],
   ['nav.pricing', '/pricing'],
 ];
@@ -80,7 +80,7 @@ export default function UserNav() {
       {open && <nav id="site-navigation-menu" aria-label={t('nav.allPages')} className="site-navigation-dropdown" onBlur={event => { if (event.relatedTarget && !container.current?.contains(event.relatedTarget)) setOpen(false); }}>
         {[['nav.explore', exploreLinks], ['nav.account', account], ['nav.ambassadors', partners]].map(([title, links]) => <section key={title}>
           <h2>{t(title)}</h2>
-          <div className="site-navigation-links">{links.map(([label, to]) => <NavLink key={to} to={to} end onClick={() => setOpen(false)}>{t(label)}</NavLink>)}</div>
+          <div className="site-navigation-links">{links.map(([label, to]) => <NavLink key={to} to={to} end onClick={() => setOpen(false)}>{label.startsWith('nav.') ? t(label) : label}</NavLink>)}</div>
         </section>)}
         {LANGUAGE_PICKER_ENABLED && !isStaffRoute(location.pathname) && <div className="site-navigation-language"><LanguagePicker /></div>}
         {user && <button type="button" onClick={signOut} className="site-signout">{t('nav.signOut')}</button>}
