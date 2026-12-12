@@ -1,3 +1,4 @@
+import { ExperiencePicker } from './visuals.jsx';
 import React, { useState } from 'react';
 import { Mic, MicOff, Image as ImageIcon, X } from 'lucide-react';
 import { CATEGORIES, EXPERIENCES, IMPORTANCE, MAX_TEXT } from '../constants.js';
@@ -32,7 +33,7 @@ export default function EntryForm({ home, chart, onSave, parent, kind = 'entry',
   const init = nowForm(home);
   const [text, setText] = useState('');
   const [category, setCategory] = useState(parent?.category || 'Personal');
-  const [experience, setExperience] = useState(parent ? 'unknown' : 'positive');
+  const [experience, setExperience] = useState('unknown');
   const [importance, setImportance] = useState('normal');
   const [date, setDate] = useState(init.date);
   const [time, setTime] = useState(init.time);
@@ -80,7 +81,7 @@ export default function EntryForm({ home, chart, onSave, parent, kind = 'entry',
     } catch (err) { setError(err?.message || 'Could not save this entry.'); } finally { setBusy(false); }
   };
 
-  const title = gratitude ? 'Daily gratitude' : parent ? 'Add a follow-up' : 'New diary entry';
+  const title = gratitude ? 'Daily gratitude' : parent ? 'Add a follow-up' : 'What happened today?';
   return (
     <Card title={compact ? null : title} right={!compact && <Chip>Private</Chip>}>
       <form onSubmit={submit} className="space-y-3" aria-label={title}>
@@ -88,7 +89,7 @@ export default function EntryForm({ home, chart, onSave, parent, kind = 'entry',
         <div>
           <Label htmlFor={`ds-text-${kind}-${parent?.id || 'new'}`}>{gratitude ? 'What are you grateful for today?' : 'What happened?'}</Label>
           <div className="relative">
-            <textarea id={`ds-text-${kind}-${parent?.id || 'new'}`} rows={gratitude ? 2 : 3} maxLength={MAX_TEXT} style={inputStyle} className={`${inputCls} pr-10`} value={text} onChange={(e) => setText(e.target.value)} placeholder={gratitude ? 'One good thing' : 'Had a discussion with a potential business partner. It went very well.'} />
+            <textarea id={`ds-text-${kind}-${parent?.id || 'new'}`} rows={gratitude ? 2 : 3} maxLength={MAX_TEXT} style={inputStyle} className={`${inputCls} pr-10`} value={text} onChange={(e) => setText(e.target.value)} placeholder={gratitude ? 'One good thing' : 'Record a moment, experience, thought or decision...'} />
             {Recognition && (
               <button type="button" onClick={toggleVoice} aria-pressed={listening} aria-label={listening ? 'Stop voice input' : 'Speak instead of typing'} className="absolute right-2 top-2 p-1.5 rounded-full border border-brand-300 bg-white/80" style={listening ? { color: '#b91c1c' } : undefined}>
                 {listening ? <MicOff size={16} /> : <Mic size={16} />}
@@ -97,13 +98,10 @@ export default function EntryForm({ home, chart, onSave, parent, kind = 'entry',
           </div>
         </div>
         {!gratitude && (
-          <div className="grid sm:grid-cols-3 gap-3">
-            <div><Label htmlFor="ds-cat">Category</Label>
-              <select id="ds-cat" style={inputStyle} className={inputCls} value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c} style={inputStyle}>{c}</option>)}</select></div>
-            <div><Label htmlFor="ds-exp">Experience</Label>
-              <select id="ds-exp" style={inputStyle} className={inputCls} value={experience} onChange={(e) => setExperience(e.target.value)}>{EXPERIENCES.map((x) => <option key={x.value} value={x.value} style={inputStyle}>{x.label}</option>)}</select></div>
-            <div><Label htmlFor="ds-imp">Importance</Label>
-              <select id="ds-imp" style={inputStyle} className={inputCls} value={importance} onChange={(e) => setImportance(e.target.value)}>{IMPORTANCE.map((x) => <option key={x.value} value={x.value} style={inputStyle}>{x.label}</option>)}</select></div>
+          <div className="space-y-4">
+            <ExperiencePicker value={experience} onChange={setExperience} />
+            <fieldset><legend className="ds-field-title">How important was this event?</legend><div className="flex flex-wrap gap-2">{IMPORTANCE.map(x => <button key={x.value} type="button" aria-pressed={importance === x.value} onClick={() => setImportance(x.value)} className={`px-4 py-2 text-sm rounded-full border ${importance === x.value ? 'bg-brand-100 border-brand-500 font-semibold' : 'bg-white/60 border-brand-200'}`}>{x.label}</button>)}</div></fieldset>
+            <div><Label htmlFor="ds-cat">Category</Label><select id="ds-cat" style={inputStyle} className={inputCls} value={category} onChange={e => setCategory(e.target.value)}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></div>
           </div>
         )}
         {parent && (

@@ -1,3 +1,4 @@
+import DailyCheckIn from '../ui/DailyCheckIn.jsx';
 import React, { useMemo, useState } from 'react';
 import { CATEGORIES, EXPERIENCES } from '../constants.js';
 import EntryForm from '../ui/EntryForm.jsx';
@@ -37,6 +38,7 @@ export default function MyDiary({ data, onSave, onFollowUp, onOutcome }) {
 
   return (
     <div className="space-y-4">
+      <DailyCheckIn home={home} entries={entries} onSave={handleSave} />
       <EntryForm home={home} chart={chart} onSave={handleSave} />
       <div aria-live="polite" className="text-sm text-green-800 font-semibold h-4">{savedMsg}</div>
       {followUpOf && <div id="ds-followup"><EntryForm home={home} chart={chart} parent={followUpOf} onSave={handleSave} onDone={() => setFollowUpOf(null)} /><button type="button" className="text-xs underline mt-1" onClick={() => setFollowUpOf(null)}>Cancel follow-up</button></div>}

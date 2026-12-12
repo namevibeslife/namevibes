@@ -47,6 +47,8 @@ export function eventContext(utcMs, place, chart, approximate = false) {
   Object.assign(base, {
     weekday: day.weekdayName, // the Vedic day runs sunrise to sunrise
     hora: hi >= 0 ? day.horas[hi].lord : null,
+    horaEnd: hi >= 0 ? day.horas[hi].end : null,
+    muhuratEnd: ci >= 0 ? day.choghadiya[ci].end : null,
     horaIsDay: hi >= 0 ? day.horas[hi].isDay : null,
     muhurat: ci >= 0 ? day.choghadiya[ci].name : null,
     muhuratQuality: ci >= 0 ? day.choghadiya[ci].quality : null,

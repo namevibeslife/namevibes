@@ -1,3 +1,4 @@
+import '../diary/diary.css';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
@@ -69,7 +70,7 @@ export default function DiarySutra() {
   const user = useAuthStore((s) => s.user);
   return (
     <div className="min-h-screen site-background">
-      <div className="max-w-3xl mx-auto px-3 sm:px-4 py-4 space-y-4">
+      <div className="diary-shell max-w-5xl mx-auto px-3 sm:px-4 py-4 space-y-4">
         <header className="text-center">
           <img src="/brand/diarysutra-logo.png" alt="DiarySUTRA: Your Life. Your Time. Your Patterns." width="900" height="465" className="mx-auto w-56 sm:w-72 h-auto" draggable="false" />
         </header>

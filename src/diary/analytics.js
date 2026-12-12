@@ -1,11 +1,11 @@
 // Pure analytics over diary entries. Nothing here knows what "should" be good: results come from the data only.
 import { MIN_SAMPLE } from './constants.js';
 
-export const isAnalysable = (e) => e.kind !== 'followup' && e.kind !== 'gratitude';
+export const isAnalysable = (e) => e.kind !== 'followup' && e.kind !== 'gratitude' && e.kind !== 'checkin';
 
-/** Felt result of an entry: the recorded outcome when there is one, otherwise the first impression. null = not rated. */
+/** First impression only. Later outcomes are compared separately, never substituted. */
 export function effectiveExperience(e) {
-  const v = e.outcome && e.outcome !== 'pending' ? e.outcome : e.experience;
+  const v = e.experience;
   return !v || v === 'unknown' ? null : v;
 }
 export const toneOf = (v) => (v === 'very_positive' || v === 'positive' ? 'pos' : v === 'negative' || v === 'very_negative' ? 'neg' : v === 'neutral' ? 'neu' : null);
@@ -54,6 +54,9 @@ export const DIMENSIONS = {
   paksha: { label: 'Moon fortnight', key: (e) => e.astro?.paksha },
   lunarPhase: { label: 'Lunar phase', key: (e) => e.astro?.lunarPhase },
   rahu: { label: 'Rahu Kalam', key: (e) => (e.astro && e.astro.rahuKalam != null ? (e.astro.rahuKalam ? 'During Rahu Kalam' : 'Outside Rahu Kalam') : null) },
+  tithi: { label: 'Tithi', key: e => e.astro?.tithi },
+  yamagandam: { label: 'Yamagandam', key: e => e.astro?.yamagandam == null ? null : e.astro.yamagandam ? 'During Yamagandam' : 'Outside Yamagandam' },
+  gulika: { label: 'Gulika Kalam', key: e => e.astro?.gulikaKalam == null ? null : e.astro.gulikaKalam ? 'During Gulika Kalam' : 'Outside Gulika Kalam' },
   category: { label: 'Category', key: (e) => e.category },
 };
 

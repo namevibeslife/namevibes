@@ -1,3 +1,6 @@
+import { MIN_SAMPLE } from '../constants.js';
+import { PeriodCards } from '../ui/DashaBar.jsx';
+import { dashaAt } from '../dasha.js';
 import React, { useMemo, useState } from 'react';
 import { buildReport, reportToPdf, download, reportToText } from '../reports.js';
 import { birthChart } from '../context.js';
@@ -32,7 +35,7 @@ function BirthForm({ settings, home, onSave, entriesCount, onRecalc }) {
     <Card title="Birth details" subtitle="Used only to calculate your Vimshottari Dasha. Stored privately in your account.">
       <form onSubmit={submit} className="space-y-3" aria-label="Birth details">
         <div className="grid sm:grid-cols-2 gap-3">
-          <div><Label htmlFor="ds-bdate">Date of birth</Label><input id="ds-bdate" type="date" style={inputStyle} className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} max={new Date().toISOString().slice(0, 10)} /></div>
+          <div><Label htmlFor="ds-bdate">Date of birth</Label><input id="ds-bdate" type="date" style={inputStyle} className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} max={new Date().toISOString().slice(0, 10)} />{date && <p className="text-sm font-semibold text-brand-800 mt-2">{new Intl.DateTimeFormat('en-GB', {day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))}</p>}</div>
           <div><Label htmlFor="ds-btime">Time of birth (local time there)</Label>
             <input id="ds-btime" type="time" style={inputStyle} className={inputCls} value={time} disabled={!timeKnown} onChange={(e) => setTime(e.target.value)} />
             <label className="text-xs text-gray-600 flex items-center gap-1 mt-1"><input type="checkbox" checked={!timeKnown} onChange={(e) => setTimeKnown(!e.target.checked)} /> I do not know the exact time</label></div>
@@ -66,6 +69,7 @@ export default function MyDasha({ data, onBirthSave, onRecalc, tz }) {
 
   return (
     <div className="space-y-4">
+      <Card title="My current Dasha" subtitle="Progress and upcoming transitions calculated from your saved birth details."><PeriodCards d={chart ? dashaAt(chart.tree, now) : null} chart={chart} now={now} tz={tz} upcoming /></Card>
       <BirthForm settings={settings} home={home} onSave={onBirthSave} onRecalc={onRecalc} entriesCount={entries.length} />
       <Card title="Where you usually are" subtitle="New entries start with this place; you confirm or change it each time. It also sets the header's Hora and Muhurat.">
         <PlaceField value={home} onChange={(p) => data.updateSettings({ home: { place: p } })} label="Home location" idPrefix="ds-home" />
@@ -87,7 +91,7 @@ export default function MyDasha({ data, onBirthSave, onRecalc, tz }) {
                   <li key={md.start} className={`rounded-xl border ${current ? 'border-green-700/60 bg-green-600/10' : 'border-brand-200/70 bg-white/40'}`}>
                     <button type="button" aria-expanded={!!open[md.start]} onClick={() => setOpen({ ...open, [md.start]: !open[md.start] })} className="w-full text-left p-3 flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-gray-900">{md.lord} <span className="font-normal text-sm text-gray-600">({DASHA_YEARS[md.lord]} yrs)</span> {current && <Chip className="!bg-green-100 !border-green-400">Now</Chip>}</span>
-                      <span className="text-xs text-gray-700">{fmtDate(md.start, tz)} to {fmtDate(md.end, tz)}{s.total ? ` · ${s.total} entr${s.total === 1 ? 'y' : 'ies'}${s.n ? `, ${pct(s.rate)} positive` : ''}` : ''}</span>
+                      <span className="text-xs text-gray-700">{fmtDate(md.start, tz)} to {fmtDate(md.end, tz)}{s.total ? ` · ${s.total} entr${s.total === 1 ? 'y' : 'ies'}${s.n >= MIN_SAMPLE ? `, ${pct(s.rate)} positive` : ''}` : ''}</span>
                     </button>
                     {open[md.start] && (
                       <ul className="px-3 pb-3 space-y-1">
@@ -97,7 +101,7 @@ export default function MyDasha({ data, onBirthSave, onRecalc, tz }) {
                             <li key={ad.start} className={`rounded-lg border ${adNow ? 'border-green-700/50 bg-green-600/5' : 'border-brand-200/50'}`}>
                               <button type="button" aria-expanded={!!open[key]} onClick={() => setOpen({ ...open, [key]: !open[key] })} className="w-full text-left px-2.5 py-2 flex flex-wrap items-center justify-between gap-1 text-sm">
                                 <span className="font-semibold">{md.lord} / {ad.lord} {adNow && <Chip className="!bg-green-100 !border-green-400">Now</Chip>}</span>
-                                <span className="text-xs text-gray-700">{fmtDate(ad.start, tz)} to {fmtDate(ad.end, tz)}{adS.total ? ` · ${adS.total} entr${adS.total === 1 ? 'y' : 'ies'}${adS.n ? `, ${pct(adS.rate)} positive` : ''}` : ''}</span>
+                                <span className="text-xs text-gray-700">{fmtDate(ad.start, tz)} to {fmtDate(ad.end, tz)}{adS.total ? ` · ${adS.total} entr${adS.total === 1 ? 'y' : 'ies'}${adS.n >= MIN_SAMPLE ? `, ${pct(adS.rate)} positive` : ''}` : ''}</span>
                               </button>
                               {(ad.end <= now) && (
                                 <div className="px-2.5 pb-2 flex gap-3 text-xs font-semibold">

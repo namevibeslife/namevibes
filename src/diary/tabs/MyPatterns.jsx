@@ -1,10 +1,12 @@
+import PatternCharts from '../ui/PatternCharts.jsx';
+import { Journey } from '../ui/visuals.jsx';
 import React, { useMemo, useState } from 'react';
 import { DIMENSIONS, filterEntries, groupBy, isAnalysable, pct, sortByRate, stats, feltVsOutcome, bestBy } from '../analytics.js';
 import { CATEGORIES, DISCLAIMER, MIN_SAMPLE } from '../constants.js';
 import { Bar, Card, inputCls, inputStyle, Label } from '../ui/common.jsx';
 
 const RANGES = [{ id: 'all', label: 'All time' }, { id: '365', label: 'Past year' }, { id: '90', label: 'Past 90 days' }, { id: '30', label: 'Past 30 days' }];
-const SHOWN = ['hora', 'weekday', 'muhurat', 'mahadasha', 'antardasha', 'pratyantardasha', 'nakshatra', 'paksha', 'lunarPhase', 'rahu'];
+const SHOWN = ['hora', 'weekday', 'muhurat', 'mahadasha', 'antardasha', 'pratyantardasha', 'nakshatra', 'paksha', 'lunarPhase', 'rahu', 'tithi', 'yamagandam', 'gulika'];
 
 function DimensionCard({ dim, entries, base }) {
   const rows = useMemo(() => {
@@ -15,8 +17,8 @@ function DimensionCard({ dim, entries, base }) {
   return (
     <Card title={DIMENSIONS[dim].label} subtitle="Share of experiences that were positive. The thin vertical mark is your overall average.">
       {rows.map((r) => (
-        <Bar key={r.key} label={r.key} value={r.rate} baseline={base.rate} n={r.n} muted={r.n < MIN_SAMPLE}
-          text={r.n ? (r.n < MIN_SAMPLE ? `${pct(r.rate)} (too few to read much into)` : `${pct(r.rate)} (likely ${pct(r.low)} to ${pct(r.high)})`) : 'no rated entries'} />
+        <Bar key={r.key} label={r.key} value={r.n >= MIN_SAMPLE ? r.rate : null} baseline={base.n >= MIN_SAMPLE ? base.rate : null} n={r.n} muted={r.n < MIN_SAMPLE}
+          text={r.n ? (r.n < MIN_SAMPLE ? 'Too few entries' : `${pct(r.rate)} (likely ${pct(r.low)} to ${pct(r.high)})`) : 'no rated entries'} />
       ))}
     </Card>
   );
@@ -24,34 +26,36 @@ function DimensionCard({ dim, entries, base }) {
 
 export default function MyPatterns({ data }) {
   const { entries } = data;
+  const [measure, setMeasure] = useState('experience');
   const [range, setRange] = useState('all');
   const [category, setCategory] = useState('All');
   const [cmpA, setCmpA] = useState('');
   const [cmpB, setCmpB] = useState('');
   const now = Date.now();
   const from = range === 'all' ? null : now - Number(range) * 86400000;
-  const scoped = useMemo(() => filterEntries(entries, { category, from, to: now + 86400000 }), [entries, category, range]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scoped = useMemo(() => filterEntries(entries, { category, from, to: now + 86400000 }).map(e => ({...e, experience: measure === 'outcome' ? e.outcome : e.experience, outcome: null})), [entries, category, range, measure]); // eslint-disable-line react-hooks/exhaustive-deps
   const base = useMemo(() => stats(scoped), [scoped]);
-  const all = entries.filter(isAnalysable);
   const periods = useMemo(() => groupBy(filterEntries(entries, {}), DIMENSIONS.pratyantardasha.key).map((r) => r.key).sort(), [entries]);
-  const cmp = (key) => key ? stats(filterEntries(entries, { dimension: 'pratyantardasha', value: key })) : null;
+  const cmp = (key) => key ? stats(filterEntries(scoped, { dimension: 'pratyantardasha', value: key })) : null;
   const A = cmp(cmpA), B = cmp(cmpB);
-  const fv = useMemo(() => feltVsOutcome(entries), [entries]);
+  const fv = useMemo(() => feltVsOutcome(filterEntries(entries, { category, from, to: now + 86400000 })), [entries, category, range]);
 
-  const activities = useMemo(() => CATEGORIES.map((c) => ({ c, r: bestBy(entries, 'hora', c) })).filter((x) => x.r.best), [entries]);
+  const activities = useMemo(() => CATEGORIES.map((c) => ({ c, r: bestBy(scoped, 'hora', c) })).filter((x) => x.r.best), [scoped]);
 
-  if (!all.length) return <Card><p className="text-sm text-gray-700">Patterns appear once you have recorded some entries and rated how they felt. Nothing here is pre-filled: every figure comes from your own diary.</p></Card>;
   return (
     <div className="space-y-4">
+      <Journey entries={entries} />
       <Card>
         <div className="grid sm:grid-cols-2 gap-3">
           <div><Label htmlFor="ds-range">Period</Label><select id="ds-range" style={inputStyle} className={inputCls} value={range} onChange={(e) => setRange(e.target.value)}>{RANGES.map((r) => <option key={r.id} value={r.id} style={inputStyle}>{r.label}</option>)}</select></div>
           <div><Label htmlFor="ds-pcat">Activity</Label><select id="ds-pcat" style={inputStyle} className={inputCls} value={category} onChange={(e) => setCategory(e.target.value)}><option style={inputStyle}>All</option>{CATEGORIES.map((c) => <option key={c} style={inputStyle}>{c}</option>)}</select></div>
         </div>
-        <p className="text-sm text-gray-800 mt-3" data-testid="pattern-summary"><strong>{base.total}</strong> entr{base.total === 1 ? 'y' : 'ies'}, <strong>{base.n}</strong> rated; overall <strong>{pct(base.rate)}</strong> positive.</p>
+        <div className="mt-3"><Label htmlFor="ds-measure">Analyse</Label><select id="ds-measure" style={inputStyle} className={inputCls} value={measure} onChange={e => setMeasure(e.target.value)}><option value="experience">First impressions</option><option value="outcome">Recorded final outcomes only</option></select></div>
+        <p className="text-sm text-gray-800 mt-3" data-testid="pattern-summary"><strong>{base.total}</strong> entr{base.total === 1 ? 'y' : 'ies'}, <strong>{base.n}</strong> rated; {base.n >= MIN_SAMPLE ? <>overall <strong>{pct(base.rate)}</strong> positive.</> : <strong>Keep recording before exploring patterns.</strong>}</p>
         <p className="text-xs text-gray-500 mt-1">{DISCLAIMER} Groups with fewer than {MIN_SAMPLE} rated entries are greyed out.</p>
       </Card>
-      {SHOWN.map((d) => <DimensionCard key={d} dim={d} entries={scoped} base={base} />)}
+      <PatternCharts entries={scoped} measure={measure} />
+      {SHOWN.filter(d => d !== 'hora').map((d) => <DimensionCard key={d} dim={d} entries={scoped} base={base} />)}
 
       {activities.length > 0 && (
         <Card title="What works for different activities?" subtitle={`Highest observed positive share by hora, only where there are at least ${MIN_SAMPLE} entries.`}>
@@ -72,7 +76,7 @@ export default function MyPatterns({ data }) {
             </div>
             {A && B && (
               <table className="w-full text-sm mt-3" aria-label="Period comparison"><thead><tr className="text-left text-xs text-gray-600"><th></th><th>{cmpA}</th><th>{cmpB}</th></tr></thead>
-                <tbody><tr className="border-t border-brand-200/50"><td className="py-1.5">Entries</td><td>{A.total}</td><td>{B.total}</td></tr><tr className="border-t border-brand-200/50"><td className="py-1.5">Rated</td><td>{A.n}</td><td>{B.n}</td></tr><tr className="border-t border-brand-200/50"><td className="py-1.5">Positive</td><td>{pct(A.rate)}</td><td>{pct(B.rate)}</td></tr><tr className="border-t border-brand-200/50"><td className="py-1.5">Negative</td><td>{A.n ? pct(A.neg / A.n) : '-'}</td><td>{B.n ? pct(B.neg / B.n) : '-'}</td></tr></tbody></table>
+                <tbody><tr className="border-t border-brand-200/50"><td className="py-1.5">Entries</td><td>{A.total}</td><td>{B.total}</td></tr><tr className="border-t border-brand-200/50"><td className="py-1.5">Rated</td><td>{A.n}</td><td>{B.n}</td></tr><tr className="border-t border-brand-200/50"><td className="py-1.5">Positive</td><td>{A.n >= MIN_SAMPLE ? pct(A.rate) : 'Too few entries'}</td><td>{B.n >= MIN_SAMPLE ? pct(B.rate) : 'Too few entries'}</td></tr><tr className="border-t border-brand-200/50"><td className="py-1.5">Negative</td><td>{A.n >= MIN_SAMPLE ? pct(A.neg / A.n) : '-'}</td><td>{B.n >= MIN_SAMPLE ? pct(B.neg / B.n) : '-'}</td></tr></tbody></table>
             )}
           </>
         )}

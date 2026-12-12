@@ -1,47 +1,21 @@
 import React, { useMemo, useState } from 'react';
-import { effectiveExperience } from '../analytics.js';
-import { Chip, ExperienceBadge, fmtDate, btnCls, Card } from '../ui/common.jsx';
-
+import { CATEGORIES, EXPERIENCES } from '../constants.js';
+import { Chip, ExperienceBadge, fmtDateTime, btnCls, Card, inputCls, inputStyle } from '../ui/common.jsx';
+import { Star, Briefcase, Heart, Wallet, Plane, Activity, Sparkles, BookOpen, Orbit } from 'lucide-react';
+const ICONS={Business:Briefcase,Career:Briefcase,Finance:Wallet,Family:Heart,Relationship:Heart,Travel:Plane,Health:Activity,Spiritual:Sparkles};
 export default function MyTimeline({ data }) {
-  const { entries } = data;
-  const [only, setOnly] = useState('milestones'); // milestones | all
-  const list = useMemo(() => entries.filter((e) => (only === 'all' ? true : e.milestone || e.importance === 'life_changing' || e.importance === 'important')).sort((a, b) => b.eventAt - a.eventAt), [entries, only]);
-  const byParent = useMemo(() => { const m = new Map(); for (const e of entries) if (e.parentId) { (m.get(e.parentId) || m.set(e.parentId, []).get(e.parentId)).push(e); } return m; }, [entries]);
-  const years = useMemo(() => { const m = new Map(); for (const e of list.filter((x) => !x.parentId)) { const y = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: e.place?.tz }).format(new Date(e.eventAt)); (m.get(y) || m.set(y, []).get(y)).push(e); } return [...m.entries()]; }, [list]);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex gap-2" role="group" aria-label="Timeline filter">
-        <button type="button" aria-pressed={only === 'milestones'} onClick={() => setOnly('milestones')} className={`${btnCls} ${only === 'milestones' ? '!bg-brand-100' : ''}`}>Milestones and important events</button>
-        <button type="button" aria-pressed={only === 'all'} onClick={() => setOnly('all')} className={`${btnCls} ${only === 'all' ? '!bg-brand-100' : ''}`}>Everything</button>
-      </div>
-      {years.length === 0 ? (
-        <Card><p className="text-sm text-gray-700">{entries.length ? 'No milestones or important events yet. Mark an entry as Important, Life changing, or "Keep as a life milestone" and it will appear here.' : 'Your timeline starts with your first entry.'}</p></Card>
-      ) : years.map(([year, items]) => (
-        <section key={year} aria-label={`Year ${year}`}>
-          <h3 className="text-xl font-bold text-gray-800 mb-2">{year}</h3>
-          <ol className="border-l-2 border-brand-300 ml-2 space-y-3">
-            {items.map((e) => {
-              const chain = (byParent.get(e.id) || []).sort((a, b) => a.eventAt - b.eventAt);
-              const a = e.astro || {};
-              return (
-                <li key={e.id} className="ml-4 relative">
-                  <span className="absolute -left-[22px] top-1.5 h-3 w-3 rounded-full bg-brand-500 border-2 border-white" aria-hidden="true" />
-                  <p className="text-xs font-semibold text-gray-600">{fmtDate(e.eventAt, e.place?.tz)}{a.mahadasha && <> · {a.mahadasha} / {a.antardasha}</>}{a.hora && <> · {a.hora} Hora</>}</p>
-                  <div className="flex flex-wrap items-center gap-1.5 my-0.5">{e.kind !== 'gratitude' && <Chip>{e.category}</Chip>}<ExperienceBadge value={effectiveExperience(e) || e.experience} />{e.milestone && <Chip className="!bg-purple-100 !border-purple-300">Milestone</Chip>}</div>
-                  <p className="text-sm text-gray-900 whitespace-pre-wrap break-words">{e.text}</p>
-                  {chain.length > 0 && (
-                    <ul className="mt-1 ml-2 pl-3 border-l border-brand-300/70 space-y-1">
-                      {chain.map((f) => <li key={f.id} className="text-xs text-gray-700"><strong>{fmtDate(f.eventAt, f.place?.tz)}</strong>: {f.text}</li>)}
-                    </ul>
-                  )}
-                  {e.outcome && e.outcome !== 'pending' && <p className="text-xs mt-1">Final outcome: <ExperienceBadge value={e.outcome} /></p>}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      ))}
-    </div>
-  );
+  const {entries,chart,home}=data;
+  const [only,setOnly]=useState('all'),[category,setCategory]=useState('All'),[experience,setExperience]=useState('All'),[period,setPeriod]=useState('All');
+  const list=useMemo(()=>{
+    const selected=entries.filter(e=>!e.parentId && (only==='all' || e.milestone || e.importance==='important' || e.importance==='life_changing') && (category==='All' || e.category===category) && (experience==='All' || e.experience===experience) && (period==='All' || e.astro?.mahadasha===period));
+    if(!selected.length)return [];
+    const start=Math.min(...selected.map(e=>e.eventAt)),end=Math.max(...selected.map(e=>e.eventAt));
+    const markers=[];
+    for(const md of chart?.tree.mahadashas || []) for(const ad of md.antardashas) for(const pd of ad.pratyantardashas){if(pd.start>=start && pd.start<=end && (period==='All' || period===md.lord))markers.push({id:'transition-'+pd.start,eventAt:pd.start,transition:true,text:md.lord+' / '+ad.lord+' / '+pd.lord});}
+    return [...selected,...markers].sort((a,b)=>b.eventAt-a.eventAt);
+  },[entries,chart,only,category,experience,period]);
+  const groups=new Map();for(const e of list){const key=new Intl.DateTimeFormat('en-GB',{timeZone:home.tz,month:'long',year:'numeric'}).format(e.eventAt);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);}
+  return <div className="space-y-5"><Card title="My life timeline" subtitle="Memories and planetary transitions, month by month."><div className="flex flex-wrap gap-2 mb-3">{[['all','Everything'],['milestones','Milestones and important events']].map(([id,label])=><button type="button" key={id} className={btnCls+(only===id?' bg-brand-100':'')} aria-pressed={only===id} onClick={()=>setOnly(id)}>{label}</button>)}</div><div className="grid sm:grid-cols-3 gap-2">{[['Activity',category,setCategory,CATEGORIES],['Experience',experience,setExperience,EXPERIENCES.map(x=>x.value)],['Mahadasha',period,setPeriod,[...new Set(entries.map(e=>e.astro?.mahadasha).filter(Boolean))]]].map(([label,value,set,options])=><select key={label} aria-label={'Timeline '+label} className={inputCls} style={inputStyle} value={value} onChange={e=>set(e.target.value)}><option value="All">All {label.toLowerCase()}</option>{options.map(x=><option key={x} value={x}>{EXPERIENCES.find(e=>e.value===x)?.label || x}</option>)}</select>)}</div></Card>
+  {!list.length && <Card><p className="text-sm">{entries.length ? 'No memories match these filters.' : 'Your life timeline starts with your first entry.'}</p></Card>}
+  {[...groups].map(([month,items])=><section key={month}><h3 className="text-xl font-semibold mb-4">{month}</h3><ol className="border-l-2 border-brand-300 ml-4 space-y-5">{items.map(e=>{const Icon=e.transition?Orbit:e.milestone?Star:ICONS[e.category] || BookOpen;const chain=entries.filter(f=>f.parentId===e.id).sort((a,b)=>a.eventAt-b.eventAt);return <li key={e.id} className="relative ml-6"><span className="absolute -left-10 rounded-full bg-[#fff6dc] p-1.5 text-brand-700"><Icon size={18}/></span><div className={e.transition?'rounded-xl bg-purple-50/80 border border-purple-200 p-3':'rounded-2xl bg-white/75 border border-brand-200 p-4'}><p className="text-xs text-gray-600 mb-2">{e.approximateTime ? new Intl.DateTimeFormat('en-GB',{timeZone:home.tz,dateStyle:'medium'}).format(e.eventAt)+' (time unknown)' : fmtDateTime(e.eventAt,home.tz)}</p>{e.transition?<><p className="font-semibold text-purple-900">Planetary period transition</p><p className="text-sm">{e.text}</p></>:<><div className="flex flex-wrap gap-2 mb-2"><Chip>{e.kind==='checkin'?'Daily check-in':e.category}</Chip><ExperienceBadge value={e.experience}/>{e.milestone && <Chip>Life milestone</Chip>}</div><p className="whitespace-pre-wrap break-words leading-relaxed">{e.text}</p>{e.photo && <img src={e.photo} alt="Memory attached to this entry" className="mt-3 rounded-xl max-h-56 object-contain"/>}<p className="text-xs text-gray-600 mt-3">{[e.astro?.mahadasha,e.astro?.antardasha,e.astro?.hora && e.astro.hora+' Hora',e.astro?.muhurat && e.astro.muhurat+' Muhurat'].filter(Boolean).join(' / ')}</p>{chain.length>0 && <details className="mt-3"><summary className="text-sm cursor-pointer font-semibold">Follow-up history ({chain.length})</summary>{chain.map(f=><p key={f.id} className="text-sm border-l-2 border-brand-300 pl-3 my-2"><strong>{fmtDateTime(f.eventAt,home.tz)}</strong><br/>{f.text}</p>)}</details>}{e.outcome && e.outcome!=='pending' && <p className="text-xs mt-3">Final outcome: <ExperienceBadge value={e.outcome}/></p>}</>}</div></li>;})}</ol></section>)}</div>;
 }

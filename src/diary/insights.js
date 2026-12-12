@@ -18,7 +18,7 @@ export function buildInsights(allEntries, { days = 90, now = Date.now() } = {}) 
   const base = stats(entries);
   if (!entries.length) return [{ id: 'empty', text: `No entries in the last ${days} days yet. Record a few experiences and observations will appear here.`, signal: null }];
 
-  out.push({ id: 'volume', signal: null, text: `In the past ${days} days you recorded ${entries.length} experience${entries.length === 1 ? '' : 's'}${base.n ? `; of the ${base.n} you rated, ${pct(base.rate)} were positive, ${pct(base.neu / base.n)} neutral and ${pct(base.neg / base.n)} negative` : ''}.` });
+  out.push({ id: 'volume', signal: null, text: `In the past ${days} days you recorded ${entries.length} experience${entries.length === 1 ? '' : 's'}${base.n >= MIN_SAMPLE ? `; of the ${base.n} you rated, ${pct(base.rate)} were positive, ${pct(base.neu / base.n)} neutral and ${pct(base.neg / base.n)} negative` : ''}.` });
 
   // Which hora, weekday, muhurat stood out overall
   for (const dim of ['hora', 'weekday', 'muhurat']) {

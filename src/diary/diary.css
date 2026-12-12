@@ -1,0 +1,23 @@
+.diary-shell {color:#302b25;}
+.diary-shell section {box-shadow:0 8px 30px #67471908;}
+.ds-field-title {font-size:.95rem;font-weight:650;margin-bottom:.65rem;}
+.ds-moods {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;}
+.ds-moods button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:.8rem .2rem;border:1px solid #d5c8ae;border-radius:14px;background:#fffdf7;color:#5b503f;font-size:.75rem;min-height:88px;}
+.ds-moods button>span:first-child {font-size:1.6rem;}
+.ds-moods button[aria-pressed=true] {border-color:#917035;box-shadow:0 0 0 2px #b8964a;background:#f7edcf;color:#392b1a;}
+.diary-shell button:focus-visible {outline:3px solid #92713c;outline-offset:3px;}
+.ds-periods {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;}
+.ds-period {border-radius:16px;padding:1rem;color:white;min-width:0;background:#32496c;}
+.ds-period:nth-child(2) {background:#28634e;}.ds-period:nth-child(3) {background:#65507e;}
+.ds-period h3 {font-size:.72rem;overflow-wrap:anywhere;color:#ffffffd9;}
+.ds-period strong {font-size:1.25rem;display:block;margin:.35rem 0;}
+.ds-period small {font-size:.7rem;color:#ffffffe0;display:block;}
+.ds-period-symbol {font-size:2rem;color:#efcf83;}
+.ds-progress {display:block;width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;margin-top:.9rem;background:#daceb6;accent-color:#b38d42;}
+.ds-progress::-webkit-progress-bar {background:#c9b88850;}.ds-progress::-webkit-progress-value {background:#c6a459;border-radius:99px;}
+.ds-journey {display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}.ds-journey strong {display:block;font-size:1.8rem;color:#77571f;}.ds-journey span {font-size:.78rem;color:#675b4a;}
+.ds-snapshot {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;border-top:1px solid #d9ccaf;padding-top:1rem;margin-top:1rem;font-size:.8rem;}.ds-snapshot dt {color:#786c5c;font-size:.7rem;}.ds-snapshot dd {font-weight:650;overflow-wrap:anywhere;}
+@media(max-width:420px){.ds-period{padding:.7rem .5rem;}.ds-period strong{font-size:1.05rem;}.ds-periods{gap:.4rem;}.ds-moods{gap:.3rem;}.ds-moods button{font-size:.65rem;}}
+
+.diary-shell h3 {font-family:inherit;}
+.diary-shell .ds-period h3 {font-family:Arial,sans-serif;}

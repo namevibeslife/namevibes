@@ -1,3 +1,12 @@
+## DiarySUTRA UI/UX refinement - 12 December 2026 (release prepared)
+
+- Applied the supplied screenshot guidance while preserving the Namasutra gold background, logo and five tabs. Wider desktop layout; blue/green/purple Dasha cards with actual date progress, upcoming lords and days remaining; separate Hora/Muhurat with transition countdowns.
+- Visual experience buttons (unrated by default), importance chips, memory cards with structured snapshots, and a separate persisted daily mood/energy check-in. Historical date/time/place edits now recalculate the saved snapshot; unknown time omits precise timings.
+- Timeline grouped by month/year with category icons, photos, follow-ups, filters and calculated Dasha transition markers. Patterns include a real-data donut, all seven Hora rows, activity/Hora heatmap and added Tithi/Yamagandam/Gulika dimensions. Initial impressions and final outcomes are separate; check-ins/gratitude/follow-ups excluded from event statistics. Small groups do not receive percentage bars; reflection milestone shown before 30 entries.
+- Astrologer categories now start unchecked and offer a report preview; AI remains explicit opt-in with preview and no new backend integration.
+- Validation: 35 Node tests; production build; scripts/test-diary-ui.mjs against local mock mode (save/reload, check-in, historical edits, unknown timing, populated/empty charts, outcome filtering, transition markers, all tabs at 390px, desktop screenshots, consent defaults, PDF/text downloads). Screenshots and synthetic exports in artifacts/diary-ui/.
+- Deployment: UI release prepared for main/Cloudflare Pages. Firebase CLI is signed into an account without access to namevibes-life (HTTP 403); rule publication and live owner-isolation checks remain unverified. No live diary data touched. The screenshot's five-day horoscope discrepancy requires an independent matching birth-data/reference comparison; dates were not manually shifted. Push reminders and built-in AI remain future work. Existing unrelated merchandise work preserved.
+
 ## DiarySUTRA personal life diary - 11 December 2026 (NOT pushed or deployed)
 
 - New feature at `/diary` (paid-plan guard), code in `src/diary/`, page `src/pages/DiarySutra.jsx`, full notes in docs/diarysutra.md. Five tabs (My Diary, My Dasha, My Timeline, My Patterns, My Life Insights) under a permanent Dasha/Hora/Muhurat header. Astronomy is self-contained (Meeus Moon, Lahiri); Hora/Muhurat reuse `panchangEngine.js`.

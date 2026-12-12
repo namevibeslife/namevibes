@@ -1,3 +1,4 @@
+import { Journey } from '../ui/visuals.jsx';
 import React, { useMemo, useState } from 'react';
 import { buildInsights, buildAiPrompt, SUGGESTED_QUESTIONS } from '../insights.js';
 import { buildReport, download, entriesToCsv, presetRange, reportToPdf, reportToText } from '../reports.js';
@@ -43,12 +44,12 @@ function AskAI({ entries, settings, updateSettings }) {
     setNotice(url === p.home ? `Your question is copied. Paste it into ${p.name}.` : `Opened ${p.name} with your question (also copied).`);
   };
   return (
-    <Card title="Ask an AI about my diary" subtitle="Optional. Off until you turn it on. Nothing is sent from here: you choose an assistant and it opens in your own account.">
+    <Card title="Ask My Diary" subtitle="Optional. Off until you turn it on. Nothing is sent from here: you choose an assistant and it opens in your own account.">
       <label className="flex items-start gap-2 text-sm text-gray-800 mb-3"><input type="checkbox" className="mt-1" checked={optedIn} onChange={(e) => updateSettings({ aiOptIn: e.target.checked })} /><span>Allow me to prepare my diary for an AI assistant of my choice. I understand the summary leaves this app when I open the assistant.</span></label>
       {optedIn && (
         <div className="space-y-3">
           <div><Label htmlFor="ds-q">Question</Label>
-            <select id="ds-q" style={inputStyle} className={inputCls} value={SUGGESTED_QUESTIONS.includes(question) ? question : ''} onChange={(e) => setQuestion(e.target.value)}>{SUGGESTED_QUESTIONS.map((q) => <option key={q} style={inputStyle}>{q}</option>)}</select>
+            <div className="grid sm:grid-cols-2 gap-2">{SUGGESTED_QUESTIONS.map(q => <button key={q} type="button" aria-pressed={question === q} onClick={() => setQuestion(q)} className={`${btnCls} text-left ${question === q ? 'bg-brand-100' : 'bg-white/50'}`}>{q}</button>)}</div>
             <input aria-label="Or write your own question" style={inputStyle} className={`${inputCls} mt-2`} placeholder="Or write your own question" value={SUGGESTED_QUESTIONS.includes(question) ? '' : question} onChange={(e) => setQuestion(e.target.value)} /></div>
           <label className="flex items-start gap-2 text-xs text-gray-700"><input type="checkbox" className="mt-0.5" checked={includeText} onChange={(e) => setIncludeText(e.target.checked)} /><span>Also include the text of my 60 most recent entries (off by default: only counts and percentages are shared).</span></label>
           <details className="text-xs"><summary className="cursor-pointer font-semibold text-brand-700">Preview exactly what will be shared</summary><pre className="whitespace-pre-wrap bg-white/60 border border-brand-200/60 rounded-lg p-2 mt-1 max-h-48 overflow-auto">{prompt}</pre></details>
@@ -84,7 +85,7 @@ function Reports({ entries, tz }) {
 }
 
 function ShareWithAstrologer({ entries, tz }) {
-  const [cats, setCats] = useState(() => new Set(CATEGORIES));
+  const [cats, setCats] = useState(() => new Set());
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [agree, setAgree] = useState(false);
@@ -100,6 +101,7 @@ function ShareWithAstrologer({ entries, tz }) {
     <Card title="Share with my astrologer" subtitle="You choose exactly what leaves your diary. This makes a file you send yourself; nothing is uploaded.">
       <div className="flex flex-wrap gap-1.5 mb-2">{CATEGORIES.map((c) => <label key={c} className="text-xs border border-brand-300 rounded-full px-2 py-1 flex items-center gap-1"><input type="checkbox" checked={cats.has(c)} onChange={() => { const n = new Set(cats); n.has(c) ? n.delete(c) : n.add(c); setCats(n); }} />{c}</label>)}</div>
       <div className="grid grid-cols-2 gap-2 mb-2"><div><Label htmlFor="ds-sf">From</Label><input id="ds-sf" type="date" style={inputStyle} className={inputCls} value={from} onChange={(e) => setFrom(e.target.value)} /></div><div><Label htmlFor="ds-st">To</Label><input id="ds-st" type="date" style={inputStyle} className={inputCls} value={to} onChange={(e) => setTo(e.target.value)} /></div></div>
+      <details className="my-3 text-xs"><summary className="cursor-pointer font-semibold">Preview selected report ({chosen.length} entries)</summary><pre className="whitespace-pre-wrap max-h-64 overflow-auto p-3 bg-white/70 rounded-xl">{reportToText(make())}</pre></details>
       <label className="flex items-start gap-2 text-xs text-gray-700 mb-2"><input type="checkbox" className="mt-0.5" checked={agree} onChange={(e) => setAgree(e.target.checked)} />I consent to sharing these {chosen.length} entr{chosen.length === 1 ? 'y' : 'ies'} with a person of my choice.</label>
       <div className="flex gap-2"><button type="button" disabled={!agree || !chosen.length} onClick={sharePdf} className={btnCls}>Share or download PDF</button><button type="button" disabled={!agree || !chosen.length} onClick={() => download('DiarySUTRA-extract.txt', reportToText(make()))} className={btnCls}>Text file</button></div>
     </Card>
@@ -149,7 +151,8 @@ export default function MyLifeInsights({ data, tz, onDeleteAll, keepUnlocked }) 
   const { entries, settings, updateSettings, recalculateAll } = data;
   return (
     <div className="space-y-4">
-      <Insights entries={entries} />
+      <Journey entries={entries} />
+      {entries.filter(e => e.kind === 'entry').length >= 30 && <Insights entries={entries} />}
       <AskAI entries={entries} settings={settings} updateSettings={updateSettings} />
       <Reports entries={entries} tz={tz} />
       <ShareWithAstrologer entries={entries} tz={tz} />

@@ -10,7 +10,7 @@ export const GOLD = '#89601c';
 
 export function Card({ title, subtitle, right, children, className = '', id }) {
   return (
-    <section id={id} className={`bg-white/40 rounded-2xl border border-brand-200/60 p-4 sm:p-5 ${className}`}>
+    <section id={id} className={`bg-white/75 rounded-2xl border border-brand-200/60 p-4 sm:p-6 ${className}`}>
       {(title || right) && (
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>

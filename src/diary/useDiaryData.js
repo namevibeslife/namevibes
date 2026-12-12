@@ -39,7 +39,7 @@ export default function useDiaryData(uid) {
     const utc = localToUtc({ ...splitDate(form.date), hour: approximate ? 12 : Number(form.time.slice(0, 2)), minute: approximate ? 0 : Number(form.time.slice(3, 5)) }, form.place.tz);
     const astro = eventContext(utc, form.place, chart, approximate);
     const saved = await createEntry(uidRef.current, {
-      kind: form.kind || 'entry', text: form.text.trim(), category: form.kind === 'gratitude' ? 'Personal' : form.category, experience: form.experience, importance: form.importance || 'normal',
+      kind: form.kind || 'entry', energy: form.kind === 'checkin' ? form.energy : null, text: form.text.trim(), category: form.kind === 'gratitude' ? 'Personal' : form.category, experience: form.experience, importance: form.importance || 'normal',
       eventAt: utc, localTime: form.time || '', approximateTime: approximate, place: { name: form.place.name, lat: form.place.lat, lon: form.place.lon, tz: form.place.tz },
       astro, milestone: !!form.milestone || form.importance === 'life_changing', photo: form.photo || null, parentId: form.parentId || null,
     });
@@ -48,9 +48,17 @@ export default function useDiaryData(uid) {
   }, [chart]);
 
   const editEntry = useCallback(async (id, patch) => {
+    const existing = entries.find(e => e.id === id);
+    if (existing && patch.date) {
+      const place = patch.place || existing.place;
+      const approximateTime = !patch.time;
+      const eventAt = localToUtc({ ...splitDate(patch.date), hour: approximateTime ? 12 : Number(patch.time.slice(0, 2)), minute: approximateTime ? 0 : Number(patch.time.slice(3, 5)) }, place.tz);
+      const { date, time, ...rest } = patch;
+      patch = { ...rest, place, eventAt, localTime: time || '', approximateTime, astro: eventContext(eventAt, place, chart, approximateTime) };
+    }
     const data = await patchEntry(uidRef.current, id, patch);
-    setEntries((list) => list.map((e) => (e.id === id ? { ...e, ...data } : e)));
-  }, []);
+    setEntries((list) => list.map((e) => (e.id === id ? { ...e, ...data } : e)).sort((a,b) => b.eventAt-a.eventAt));
+  }, [entries, chart]);
 
   const deleteEntry = useCallback(async (id) => {
     await removeEntry(uidRef.current, id);
