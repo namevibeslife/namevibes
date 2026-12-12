@@ -1,3 +1,10 @@
+## DiarySUTRA planetary dashboard — 12 December 2026
+
+- The shared dashboard on /diary shows the next lord, transition date and days remaining for all three Dasha levels. My Dasha retains the birth form and expandable tree without repeating the dashboard.
+- The first date selection defaults to noon in the saved home time zone. Users can adjust the time and return to live updates with Back to now. This preview leaves the journal form, entries and birth settings unchanged.
+- Daily timings include sunrise, sunset, Rahu Kalam, Yamagandam, Gulika Kalam, Brahma, Abhijit and all Dur Muhurta windows. The expandable schedule lists 24 Horas and 16 Choghadiya intervals from sunrise to the following sunrise. Pre-sunrise Hora and Muhurat use the previous Vedic day.
+- Verified with the production build, 35 diary tests and the mock browser suite including 2020 and 2040 previews, Wednesday, night Hora, all 40 schedule rows, one Dasha summary and return to live mode. No Firestore changes. The rules pasted by the owner matched firestore.rules. Live rules publication remains unverified.
+
 ## DiarySUTRA UI/UX refinement - 12 December 2026 (UI deployed)
 
 - Applied the supplied screenshot guidance while preserving the Namasutra gold background, logo and five tabs. Wider desktop layout; blue/green/purple Dasha cards with actual date progress, upcoming lords and days remaining; separate Hora/Muhurat with transition countdowns.

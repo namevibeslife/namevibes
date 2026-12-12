@@ -1,6 +1,4 @@
 import { MIN_SAMPLE } from '../constants.js';
-import { PeriodCards } from '../ui/DashaBar.jsx';
-import { dashaAt } from '../dasha.js';
 import React, { useMemo, useState } from 'react';
 import { buildReport, reportToPdf, download, reportToText } from '../reports.js';
 import { birthChart } from '../context.js';
@@ -69,7 +67,6 @@ export default function MyDasha({ data, onBirthSave, onRecalc, tz }) {
 
   return (
     <div className="space-y-4">
-      <Card title="My current Dasha" subtitle="Progress and upcoming transitions calculated from your saved birth details."><PeriodCards d={chart ? dashaAt(chart.tree, now) : null} chart={chart} now={now} tz={tz} upcoming /></Card>
       <BirthForm settings={settings} home={home} onSave={onBirthSave} onRecalc={onRecalc} entriesCount={entries.length} />
       <Card title="Where you usually are" subtitle="New entries start with this place; you confirm or change it each time. It also sets the header's Hora and Muhurat.">
         <PlaceField value={home} onChange={(p) => data.updateSettings({ home: { place: p } })} label="Home location" idPrefix="ds-home" />

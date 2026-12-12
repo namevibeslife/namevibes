@@ -17,6 +17,27 @@ let card=page.locator('article').filter({hasText:'A synthetic memory for UI test
 await page.reload();await page.getByText('A synthetic memory for UI testing',{exact:true}).waitFor();
 await page.evaluate(async()=>{const {doc,setDoc}=await import('/src/mock/firestore.js');const {db}=await import('/src/firebase.js');const place={name:'Chennai, India',lat:13.0827,lon:80.2707,tz:'Asia/Kolkata'};await setDoc(doc(db,'users','mock-family','diarySettings','main'),{birth:{date:'1990-01-09',time:'10:30',timeKnown:true,place},home:{place}});});
 await page.reload();await page.locator('.ds-period strong').first().waitFor();assert.notEqual(await page.locator('.ds-period strong').first().innerText(),'Not set');
+const dashboard = page.getByRole('region', {name:'Current astrological periods'});
+const datePicker = dashboard.getByLabel('Explore planetary date');
+const timePicker = dashboard.getByLabel('Explore planetary time');
+const savedDate = await page.locator('#ds-date').inputValue();
+await datePicker.fill('2020-01-01');
+assert.equal(await timePicker.inputValue(), '12:00');
+assert.match(await dashboard.innerText(), /Traditionally not used on Wednesdays/);
+const pastPeriods = await dashboard.locator('.ds-period strong').allTextContents();
+await datePicker.fill('2040-01-02');
+await timePicker.fill('03:00');
+assert.match(await dashboard.innerText(), /Night Hora/);
+assert.notDeepEqual(await dashboard.locator('.ds-period strong').allTextContents(), pastPeriods);
+assert.equal(await dashboard.getByText(/Next:/).count(),3);
+assert.equal(await page.locator('#ds-date').inputValue(),savedDate);
+await dashboard.locator('summary').click();
+assert.equal(await dashboard.locator('details li:visible').count(),40);
+await dashboard.locator('summary').click();
+await dashboard.getByRole('button',{name:'Back to now'}).click();
+assert.match(await dashboard.innerText(), /Changes in/);
+await page.getByRole('tab',{name:'My Dasha',exact:true}).click();
+assert.equal(await page.locator('.ds-periods').count(),1);
 for(const [name,tab] of [['My Diary','diary'],['My Dasha','dasha'],['My Timeline','timeline'],['My Patterns','patterns'],['My Life Insights','insights']]){await page.getByRole('tab',{name,exact:true}).click();await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Mobile overflow '+tab);await page.screenshot({path:'artifacts/diary-ui/mobile-'+tab+'.png',fullPage:true});}
 const share=page.locator('section').filter({has:page.getByRole('heading',{name:'Share with my astrologer',exact:true})});assert.equal(await share.locator('input[type=checkbox]:checked').count(),0);assert.equal(await share.getByRole('button',{name:'Share or download PDF'}).isDisabled(),true);
 await page.getByRole('tab',{name:'My Patterns',exact:true}).click();assert.equal(await page.getByText('No data yet',{exact:false}).count(),7);assert(!((await page.locator('#ds-panel').innerText()).includes('100%')));
