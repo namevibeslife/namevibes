@@ -1,14 +1,37 @@
-## Mock-only preview builds - 19 December 2026 (branch `feature/tithi-nakshatra-moon`, NOT pushed)
+## Working rules (from the owner)
 
-- Any `vite build` whose CF_PAGES_BRANCH is not exactly `main` (or is missing: loud warning) is a mock build: no live Firebase config in the bundle, simulated payments, "PREVIEW - TEST DATA ONLY" banner, noindex, CSP + fetch guard blocking /api, /__ and Google/Firebase/Razorpay/PayPal. A plain local `npm run build` is now mock; use `CF_PAGES_BRANCH=main npm run build` for a live build. The main build output was byte-identical before/after (209 files). Details and tests: docs/preview-builds.md (`npm run test:preview`, `scripts/test-preview-network.mjs`). Open: runtime hostname check in main (owner decision).
+- The owner is not a coder: use simple words.
+- New features go on a branch, then a mock preview, then the owner approves, and only then merge.
+- Never push main without being told. Never touch the live database from tests (production checks are read-only: `node scripts/test-production-readonly.mjs`, no sign-in, no writes).
 
-## Tithi, Nakshatra & Moon Phase on /hora-muhurat - 19 December 2026 (branch `feature/tithi-nakshatra-moon`, NOT pushed, merged or deployed)
+## Tithi, Nakshatra & Moon Phase - LIVE since 20 December 2026
 
-- Card above the Hora sections (`src/components/LunarDayCard.jsx`, one import + one element in `HoraMuhurat.jsx`; existing Hora/Muhurat code and results unchanged). Engine `src/utils/lunarDay.js` on the free `astronomy-engine` package (new dependency) plus the existing Lahiri ayanamsa; tithi/nakshatra running at sunrise with end times, second (or third) tithi if it starts before the next sunrise, moon drawing with waxing/waning and % lit. "Coming up" lists 60 days of Purnima, Amavasya, Ekadashi, Chaturthi and Pradosham for the selected city and date. Rules and method: docs/lunar-day.md.
-- Keys `lunar.*` in all six locales (30 tithis, 27 nakshatras) written by `node scripts/build-lunar-locale.mjs`; hi/ta/te/kn/ml are first-pass translations needing native-speaker review. The owner asked that nothing goes live until the keys are complete and checked.
-- Tests: `node scripts/test-lunar.mjs` (9), `node scripts/test-lunar-ui.mjs` (12 groups, mock server on 5199). Printout for comparing with a printed panchang: `node scripts/print-panchang-check.mjs [YYYY-MM-DD ...]` (Chennai, IST); at 10 sample dates it agrees with the diary Meeus engine.
+- On the Hora & Muhurat page (`/hora-muhurat`, paid plan), above the Hora sections: tithi and nakshatra (with pada) running at sunrise for the selected city, their end times, the sunrise time used, a moon drawing (waxing/waning, % lit), and "Coming up" for 60 days.
+- Calculated in the app with `astronomy-engine` (free, no API key): the astronomical (Drik) method with the Lahiri ayanamsa. Tamil Vakya panchangams can differ.
+- Coming-up rules (Purnima, Amavasya, Ekadashi, Chaturthi, Pradosham) are in docs/lunar-day.md. Check script for comparing with a printed panchang: `node scripts/print-panchang-check.mjs [YYYY-MM-DD ...]` (Chennai). Tests: `node scripts/test-lunar.mjs`, `node scripts/test-lunar-ui.mjs`.
+- Code: `src/utils/lunarDay.js`, `src/components/LunarDayCard.jsx`; keys `lunar.*` in all six languages (`scripts/build-lunar-locale.mjs`). Existing Hora/Muhurat code unchanged.
+- Release: merge commit e48df2d (contains 18646e6 test-pass fixes, 80abf9e feature, 7f8b2c2 sunrise/Chaturthi/Drik note, feb1a6f mock previews). Production now serves `index-8e1cac1d.js` (Cloudflare deployment 70d47313). Rollback target: `index-b72ac982.js` built from 04226c9 (Cloudflare deployment a7c54d2d), or `git revert -m 1 e48df2d` and push.
 
-## Full-site test pass and fixes - 12 December 2026 (NOT pushed or deployed)
+## Preview rule: mock-only builds
+
+- Any build where CF_PAGES_BRANCH is not exactly "main" (or is missing: loud warning) is a mock-only build: test accounts, simulated payments, no live Firebase config in the bundle, no calls to /api, "PREVIEW - TEST DATA ONLY" banner, noindex. Details: docs/preview-builds.md. Tests: `npm run test:preview`, `scripts/test-preview-network.mjs`.
+- To build the live site locally: `CF_PAGES_BRANCH=main npm run build` (a plain local `npm run build` is a mock build).
+- Preview deployments are locked with Cloudflare Access (Restrict previews, owner email only), set up by the owner.
+- The main build output did not change when this rule was added (209 files, same SHA-256). No runtime hostname check in main: the owner decided to skip it.
+
+## Cloudflare warning
+
+- Variables and secrets in the Pages project are shared by production AND previews (there is no separate Preview list). Never rely on previews for isolation.
+- When live Razorpay keys are added, only the owner adds them in the Cloudflare dashboard. Never paste keys in chat or commit them.
+
+## Open items (20 December 2026)
+
+- Translations of the new card (hi, ta, te, kn, ml) are machine first-pass: native-speaker review pending.
+- Previews show USD because /api/geo and /api/pricing are blocked in mock mode (by design).
+- Razorpay live keys pending.
+- The Vercel integration still builds this repo (projects namevibes and namevibes-whi6, *.vercel.app only; no live domain uses Vercel). Disconnect it if unused.
+
+## Full-site test pass and fixes - 12 December 2026 (live since 20 December 2026, commit 18646e6)
 
 - New suites (all against the local mock server, `npm run dev:mock -- --port 5199`): `scripts/test-e2e-users.mjs` (12 users, own browser context each: profile + validation, failed then successful payment, 11 analyses incl. odd names and the 8/month limit, family 4-name limit, numerology/zodiac/element/Hora pages, 12 diary entries through the form, delete, reload, menu links, Hindi switch, sign-out; 420 checks), `scripts/test-e2e-roles.mjs` (new/unpaid/individual/family/admin/accounts/ambassador/pending/visitor access; 55), `scripts/test-e2e-stress.mjs` (XSS and odd diary input, 40/120/300-entry diaries, reports, expired plan, referral signup to payment, 17 pages x 6 languages at 320px; 150), `scripts/test-fuzz.mjs` (property tests: names, numerology, Panchang, Dasha, diary context, commission, price; 14). `npm run test:fuzz`, `npm run test:e2e`. Existing suites (diary 35, merch 35+34, launch 55+5+19, qikink, placement, commission, payments, i18n, diary UI, merch browser 24) all pass; build passes.
 - Bugs fixed: (1) accented letters (e, u, n, c with marks, sharp s) cut a name in two or vanished in element analysis and numerology (Muller gave Er|MLL); new `foldLatin` in `src/utils/elements.js` used by analysis, `numerology.js` and the Numerology page. (2) Tamil at 320px overflowed the page on /element-insights (Practical Guide list) and /hora-muhurat (grid items without min-width). (3) Diary save now refuses text over 4000 characters with a message (the textarea already caps typing at 4000, the Firestore rule rejects more).
