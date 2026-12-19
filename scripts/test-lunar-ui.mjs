@@ -24,6 +24,8 @@ const goDate = async (p, d) => { await p.locator('input[type=date]').fill(d); aw
   // the card sits above the Hora section
   const order = await p.evaluate(() => { const c = document.querySelector('[data-testid=lunar-card]').getBoundingClientRect().top; const h = [...document.querySelectorAll('h3')].find((x) => /Hora/i.test(x.textContent) && !x.closest('[data-testid=lunar-card]')); return { c, h: h ? h.getBoundingClientRect().top : null }; });
   assert.ok(order.h == null || order.c < order.h, 'card must be above Hora'); ok('card is above the Hora sections');
+  assert.match(await p.getByTestId('lunar-sunrise').innerText(), /^Sunrise used: \d{2}:\d{2} [AP]M · Chennai, India$/); ok('card shows the sunrise used: ' + await p.getByTestId('lunar-sunrise').innerText());
+  assert.match(await p.getByTestId('upcoming-chaturthi').innerText(), /^Chaturthi \(tithi at sunrise\)/); ok('Chaturthi row is labelled "Chaturthi (tithi at sunrise)"');
   // City defaults to Chennai: compare with scripts/print-panchang-check.mjs
   const cases = [['2026-11-08', 'Krishna Chaturdashi', 'Amavasya', 'Swati', '1'], ['2026-03-03', 'Purnima', 'Krishna Pratipada', 'Magha', '4'], ['2026-03-19', 'Amavasya', 'Shukla Pratipada', 'Uttara Bhadrapada', '1']];
   for (const [d, t1, t2, nak, pada] of cases) {

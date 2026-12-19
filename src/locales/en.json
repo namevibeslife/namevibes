@@ -1482,7 +1482,7 @@
   },
   "lunar": {
     "title": "Tithi, Nakshatra & Moon Phase",
-    "atSunrise": "At sunrise ({{time}}) · {{place}}",
+    "sunriseUsed": "Sunrise used: {{time}} · {{place}}",
     "tithiLabel": "Tithi",
     "nakshatraLabel": "Nakshatra",
     "pada": "Pada {{n}}",
@@ -1499,7 +1499,7 @@
     "purnima": "Purnima (full moon)",
     "amavasya": "Amavasya (new moon)",
     "ekadashi": "Ekadashi",
-    "chaturthi": "Chaturthi",
+    "chaturthi": "Chaturthi (tithi at sunrise)",
     "pradosham": "Pradosham",
     "none": "None in this period",
     "kshayaNote": "* This tithi begins after one sunrise and ends before the next, so it never meets a sunrise. It is listed on the day it falls.",

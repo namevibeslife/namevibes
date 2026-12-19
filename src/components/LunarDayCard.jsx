@@ -81,7 +81,7 @@ export default function LunarDayCard({ date, dateStr, place, tz, placeName, sunr
     <>
       <section className="min-w-0 bg-transparent rounded-2xl border border-brand-200/60 p-5" data-testid="lunar-card">
         <h3 className="text-xl font-bold text-gray-800">{t('lunar.title')}</h3>
-        <p className="text-xs text-gray-600 mb-4">{t('lunar.atSunrise', { time: formatClock(sunrise, tz), place: placeName })}</p>
+        <p className="text-xs text-gray-600 mb-4" data-testid="lunar-sunrise">{t('lunar.sunriseUsed', { time: formatClock(sunrise, tz), place: placeName })}</p>
 
         <div className="grid gap-5 sm:grid-cols-[auto_1fr_1fr] items-start">
           <div className="flex sm:flex-col items-center gap-3 sm:w-28 sm:text-center">
