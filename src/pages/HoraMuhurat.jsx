@@ -6,6 +6,7 @@ import {
 } from '../utils/panchangEngine';
 import { useTranslation } from 'react-i18next';
 import { formatClock } from '../i18n/format';
+import LunarDayCard from '../components/LunarDayCard';
 
 const GREEN = '#105717';
 
@@ -225,6 +226,16 @@ export default function HoraMuhurat() {
                 </div>
               </div>
             </Card>
+
+            <LunarDayCard
+              date={fromInput(dateStr)}
+              dateStr={dateStr}
+              place={place}
+              tz={tz}
+              placeName={placeName}
+              sunrise={data.sunrise}
+              nextSunrise={data.nextSunrise}
+            />
 
             {viewingToday && curHora >= 0 && (
               <Card className="text-center">
