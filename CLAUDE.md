@@ -1,3 +1,7 @@
+## Mock-only preview builds - 19 December 2026 (branch `feature/tithi-nakshatra-moon`, NOT pushed)
+
+- Any `vite build` whose CF_PAGES_BRANCH is not exactly `main` (or is missing: loud warning) is a mock build: no live Firebase config in the bundle, simulated payments, "PREVIEW - TEST DATA ONLY" banner, noindex, CSP + fetch guard blocking /api, /__ and Google/Firebase/Razorpay/PayPal. A plain local `npm run build` is now mock; use `CF_PAGES_BRANCH=main npm run build` for a live build. The main build output was byte-identical before/after (209 files). Details and tests: docs/preview-builds.md (`npm run test:preview`, `scripts/test-preview-network.mjs`). Open: runtime hostname check in main (owner decision).
+
 ## Tithi, Nakshatra & Moon Phase on /hora-muhurat - 19 December 2026 (branch `feature/tithi-nakshatra-moon`, NOT pushed, merged or deployed)
 
 - Card above the Hora sections (`src/components/LunarDayCard.jsx`, one import + one element in `HoraMuhurat.jsx`; existing Hora/Muhurat code and results unchanged). Engine `src/utils/lunarDay.js` on the free `astronomy-engine` package (new dependency) plus the existing Lahiri ayanamsa; tithi/nakshatra running at sunrise with end times, second (or third) tithi if it starts before the next sunrise, moon drawing with waxing/waning and % lit. "Coming up" lists 60 days of Purnima, Amavasya, Ekadashi, Chaturthi and Pradosham for the selected city and date. Rules and method: docs/lunar-day.md.
