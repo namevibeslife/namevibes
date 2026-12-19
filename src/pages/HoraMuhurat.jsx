@@ -6,6 +6,7 @@ import {
 } from '../utils/panchangEngine';
 import { useTranslation } from 'react-i18next';
 import { formatClock } from '../i18n/format';
+import LunarDayCard from '../components/LunarDayCard';
 
 const GREEN = '#105717';
 
@@ -26,7 +27,7 @@ const fromInput = (s) => {
 
 function Card({ title, children, className = '' }) {
   return (
-    <section className={`bg-transparent rounded-2xl border border-brand-200/60 p-5 ${className}`}>
+    <section className={`min-w-0 bg-transparent rounded-2xl border border-brand-200/60 p-5 ${className}`}>
       {title && <h3 className="text-xl font-bold text-gray-800 mb-3">{title}</h3>}
       {children}
     </section>
@@ -40,7 +41,7 @@ function Window({ label, note, range, tone, active }) {
     <div className={`flex items-start justify-between gap-3 py-2 px-2 -mx-2 rounded-lg border-b border-brand-200/40 last:border-0 ${
       active ? 'bg-red-600/10 ring-1 ring-red-700/40' : ''
     }`}>
-      <div>
+      <div className="min-w-0 break-words">
         <p className={`font-semibold ${color}`}>
           {label}
           {active && <span className="ml-2 text-xs font-bold uppercase tracking-wide">· {t('hora.now')}</span>}
@@ -226,6 +227,16 @@ export default function HoraMuhurat() {
               </div>
             </Card>
 
+            <LunarDayCard
+              date={fromInput(dateStr)}
+              dateStr={dateStr}
+              place={place}
+              tz={tz}
+              placeName={placeName}
+              sunrise={data.sunrise}
+              nextSunrise={data.nextSunrise}
+            />
+
             {viewingToday && curHora >= 0 && (
               <Card className="text-center">
                 <p className="hora-label text-sm md:text-base uppercase tracking-widest font-semibold">{t('hora.currentHora')}</p>
@@ -287,7 +298,7 @@ export default function HoraMuhurat() {
               <p className="text-xs text-gray-600 mb-3">
                 {t('hora.table24Note')}
               </p>
-              <div className="grid md:grid-cols-2 gap-x-6">
+              <div className="grid md:grid-cols-2 gap-x-6 [&>*]:min-w-0">
                 {[true, false].map((isDay) => (
                   <div key={String(isDay)}>
                     <p className="text-sm font-bold text-gray-700 mb-1">{isDay ? t('hora.day') : t('hora.night')}</p>
@@ -311,7 +322,7 @@ export default function HoraMuhurat() {
             </Card>
 
             <Card title={t('hora.choghadiya')}>
-              <div className="grid md:grid-cols-2 gap-x-6">
+              <div className="grid md:grid-cols-2 gap-x-6 [&>*]:min-w-0">
                 {[true, false].map((isDay) => (
                   <div key={String(isDay)}>
                     <p className="text-sm font-bold text-gray-700 mb-1">{isDay ? t('hora.day') : t('hora.night')}</p>

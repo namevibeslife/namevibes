@@ -173,8 +173,18 @@ function splitWord(word) {
  * Element breakdown of a full name. Each word is split on its own, so an initial like "S"
  * stays Sulfur instead of merging with the next word.
  */
+// Letters with accents or marks (é, ü, ñ, ç ...) count as their plain Latin letter, so they never
+// cut a word in two or vanish. Only Latin-based text is folded; other scripts stay separators.
+const SPECIAL_LATIN = { 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ø': 'o', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i' };
+export function foldLatin(text) {
+  return String(text ?? '')
+    .replace(/[ßæœøłđðþıÆŒØŁĐÐÞİ]/g, (c) => SPECIAL_LATIN[c.toLowerCase()] ?? (c === 'İ' ? 'I' : c))
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
 export function analyzeName(name) {
-  const words = (name || '').toUpperCase().split(/[^A-Z]+/).filter(Boolean);
+  const words = foldLatin(name).toUpperCase().split(/[^A-Z]+/).filter(Boolean);
   const parts = words.map(splitWord);
   return {
     elements: parts.flatMap(p => p.elements),

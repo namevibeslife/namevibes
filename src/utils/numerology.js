@@ -1,5 +1,6 @@
 // Chaldean Numerology System
 import i18n from 'i18next';
+import { foldLatin } from './elements.js';
 const CHALDEAN_VALUES = {
   A: 1, B: 2, C: 3, D: 4, E: 5, F: 8, G: 3, H: 5, I: 1,
   J: 1, K: 2, L: 3, M: 4, N: 5, O: 7, P: 8, Q: 1, R: 2,
@@ -17,7 +18,7 @@ function reduceToSingleDigit(num) {
 }
 
 export function calculateNameNumber(name) {
-  const cleanName = name.toUpperCase().replace(/[^A-Z]/g, '');
+  const cleanName = foldLatin(name).toUpperCase().replace(/[^A-Z]/g, '');
   let sum = 0;
   
   for (let char of cleanName) {
