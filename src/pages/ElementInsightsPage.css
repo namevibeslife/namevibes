@@ -285,6 +285,8 @@
 
 /* Practical Guide */
 .practical-guide {
+  min-width: 0;
+  overflow-wrap: anywhere; /* long words in Indian-language translations must wrap, not widen the page */
   background: linear-gradient(135deg, #dfe6e9 0%, #b2bec3 100%);
   padding: 30px;
   border-radius: 12px;

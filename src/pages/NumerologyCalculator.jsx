@@ -4,6 +4,7 @@ import { Calculator } from 'lucide-react';
 import i18n from 'i18next';
 import { relationLabel } from '../i18n/poster';
 import { useTranslation } from 'react-i18next';
+import { foldLatin } from '../utils/elements';
 
 const RELATIONS = [
   'Self', 'Father', 'Mother', 'Son', 'Daughter', 'Brother', 'Sister',
@@ -59,7 +60,7 @@ export default function NumerologyCalculator() {
   };
 
   const calculateDestinyNumber = (fullName) => {
-    const cleanName = fullName.toUpperCase().replace(/[^A-Z]/g, '');
+    const cleanName = foldLatin(fullName).toUpperCase().replace(/[^A-Z]/g, '');
     let sum = 0;
     
     for (let char of cleanName) {
@@ -70,7 +71,7 @@ export default function NumerologyCalculator() {
   };
 
   const calculateSoulUrgeNumber = (fullName) => {
-    const cleanName = fullName.toUpperCase().replace(/[^A-Z]/g, '');
+    const cleanName = foldLatin(fullName).toUpperCase().replace(/[^A-Z]/g, '');
     let sum = 0;
     
     for (let char of cleanName) {
@@ -83,7 +84,7 @@ export default function NumerologyCalculator() {
   };
 
   const calculatePersonalityNumber = (fullName) => {
-    const cleanName = fullName.toUpperCase().replace(/[^A-Z]/g, '');
+    const cleanName = foldLatin(fullName).toUpperCase().replace(/[^A-Z]/g, '');
     let sum = 0;
     
     for (let char of cleanName) {
@@ -108,7 +109,7 @@ export default function NumerologyCalculator() {
   };
 
   const calculateExpressionNumber = (fullName) => {
-    const cleanName = fullName.toUpperCase().replace(/[^A-Z]/g, '');
+    const cleanName = foldLatin(fullName).toUpperCase().replace(/[^A-Z]/g, '');
     let sum = 0;
     
     for (let char of cleanName) {

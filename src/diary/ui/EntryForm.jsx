@@ -71,6 +71,7 @@ export default function EntryForm({ home, chart, onSave, parent, kind = 'entry',
   const submit = async (e) => {
     e.preventDefault(); setError('');
     if (!text.trim()) { setError('Write a line or two first.'); return; }
+    if (text.length > MAX_TEXT) { setError(`Please keep an entry under ${MAX_TEXT} characters (this one is ${text.length}).`); return; }
     if (!validPlace(place)) { setError('Choose where this happened.'); return; }
     setBusy(true);
     try {

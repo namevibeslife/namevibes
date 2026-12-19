@@ -15,7 +15,9 @@
     "test:qikink": "node scripts/test-qikink.mjs",
     "test:placement": "node scripts/test-placement.mjs",
     "test:launch": "node scripts/test-launch.mjs && node scripts/test-sandbox.mjs && node scripts/test-storage.mjs",
-    "test:diary": "node scripts/test-diary.mjs"
+    "test:diary": "node scripts/test-diary.mjs",
+    "test:fuzz": "node scripts/test-fuzz.mjs",
+    "test:e2e": "node scripts/test-e2e-users.mjs && node scripts/test-e2e-roles.mjs && node scripts/test-e2e-stress.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-devanagari": "^5.3.0",
