@@ -286,7 +286,7 @@
     "feature1": "8 name analyses per month",
     "feature2": "Family harmony analysis",
     "feature3": "Beautiful PDF & PNG posters",
-    "feature4": "Hora & Muhurat timings",
+    "feature4": "Hora, Muhurat & Nakshatra timings",
     "feature5": "Chaldean numerology insights",
     "feature6": "Zodiac name guide",
     "feature7": "Element & Nakshatra insights",
@@ -389,7 +389,7 @@
     "numerologyCta": "Discover Your Numbers",
     "elementText": "Explore the chemical elements hidden in the letters of your name and discover how your birth star connects with traditional Vedic beliefs.",
     "elementCta": "Explore Your Connections",
-    "horaText": "See the planetary hora for every hour of the day, plus auspicious and avoid timings for your city.",
+    "horaText": "See the planetary hora for every hour, today's Nakshatra, and find any star's dates in a month.",
     "horaCta": "View Today's Timings",
     "recent": "Recent Analyses",
     "noAnalyses": "No analyses yet. Start by analyzing a name!"
