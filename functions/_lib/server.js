@@ -3,6 +3,7 @@
 // Firestore, never from what the browser sends.
 import { getCountry } from '../../src/data/countries.js';
 import { readPlanSettings, discountedPrice } from '../../src/utils/planMath.js';
+import { nextPlanExpiry } from '../../src/utils/planDates.js';
 import { resolveGateway, currencyExponent, toSubunits, toGatewayAmount, GATEWAY_OVERRIDES } from '../../src/data/gatewayCurrencies.js';
 
 const FIREBASE_WEB_KEY = 'AIzaSyAkU1zvysoWojve9q9v-jDJWUITbFSnIdc'; // public Firebase web key (same as test-activate)
@@ -201,10 +202,11 @@ export async function priceForUser(db, uid) {
 
 // ---- Activating the plan (only ever called after a gateway-verified payment) ------------------------
 
+// Returns the new end date. Renewing while still active adds a year to the current end date.
 export async function activatePlan(db, { uid, email, order, gateway, transactionId }) {
   const now = new Date();
-  const renewal = new Date(now);
-  renewal.setFullYear(renewal.getFullYear() + 1);
+  const current = (await db.get(`users/${uid}`))?.data || null;
+  const renewal = nextPlanExpiry(current, now);
   await db.patch(`users/${uid}`, {
     planType: PLAN_TYPE,
     planActive: true,
@@ -228,6 +230,7 @@ export async function activatePlan(db, { uid, email, order, gateway, transaction
     status: 'success',
     createdAt: now
   });
+  return renewal;
 }
 
 // Claim an order exactly once: a second verify for the same order (double click, retry, replay)

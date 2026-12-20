@@ -1,5 +1,6 @@
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
+import { isPlanActive } from './planDates.js';
 
 // Most names a single Family analysis can hold. Results screens and the PDF/image exports are
 // designed around this many people. Older saved analyses may hold more and still open and print.
@@ -12,13 +13,8 @@ export const PLAN_FEATURES = {
   family: { monthlyAnalyses: 8, familyPackage: true, pdfDownload: true }
 };
 
-const toDate = (value) => (value?.toDate ? value.toDate() : value ? new Date(value) : null);
-
-export function isPlanActive(profile) {
-  if (!profile?.planType || !profile.planActive) return false;
-  const expiry = toDate(profile.planExpiry);
-  return !expiry || expiry > new Date();
-}
+// A plan without an end date is NOT active (rule in src/utils/planDates.js, shared with the payment server).
+export { isPlanActive };
 
 export function planFeatures(profile) {
   return isPlanActive(profile) ? PLAN_FEATURES[profile.planType] || null : null;

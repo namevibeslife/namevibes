@@ -3,7 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 import { Trans } from 'react-i18next';
-import { formatMoney } from '../i18n/format';
+import { formatMoney, formatDate } from '../i18n/format';
+import { nextPlanExpiry, toDate } from '../utils/planDates';
 import { ArrowLeft, CreditCard, CheckCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { loadTaxRates, loadGatewayChoice } from '../utils/pricing';
@@ -47,6 +48,7 @@ export default function PaymentPage() {
   const [userProfile, setUserProfile] = useState(null);
   const [paypalLoaded, setPaypalLoaded] = useState(false);
   const [paid, setPaid] = useState(false);
+  const [paidUntil, setPaidUntil] = useState(null); // new plan end date, shown on the success screen
   const [chosenGateway, setChosenGateway] = useState(null);
 
   const { planType, amount, currency, symbol, referralCode, listPrice, discountPercent } = location.state || {};
@@ -106,8 +108,8 @@ export default function PaymentPage() {
       },
       onApprove: async (data) => {
         try {
-          await callPayApi('verify', { gateway: 'paypal', orderId: data.orderID });
-          await finishPayment();
+          const verified = await callPayApi('verify', { gateway: 'paypal', orderId: data.orderID });
+          await finishPayment(verified);
         } catch (error) {
           console.error('PayPal verification error:', error);
           alert(t('errors.paymentRecorded'));
@@ -167,13 +169,13 @@ export default function PaymentPage() {
         description: 'NAMASUTRA Annual Plan',
         handler: async function (response) {
           try {
-            await callPayApi('verify', {
+            const verified = await callPayApi('verify', {
               gateway: 'razorpay',
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature
             });
-            await finishPayment();
+            await finishPayment(verified);
           } catch (error) {
             console.error('Razorpay verification error:', error);
             alert(t('errors.paymentRecorded'));
@@ -204,10 +206,13 @@ export default function PaymentPage() {
     }
   };
 
-  // After the server has verified the payment and activated the plan
-  const finishPayment = async () => {
-    await refreshProfile();
-    navigate('/dashboard');
+  // After the plan is activated (server-verified, test mode or mock): success screen with the new end date,
+  // then the dashboard. The end date comes from the server's answer, else from the refreshed profile.
+  const finishPayment = async (result) => {
+    const profile = await refreshProfile();
+    setPaidUntil(toDate(result?.planExpiry) || toDate(profile?.planExpiry));
+    setPaid(true);
+    setTimeout(() => navigate('/dashboard'), 2200);
   };
 
   // Test mode: the server activates the plan without a card, then we show the success screen
@@ -221,9 +226,7 @@ export default function PaymentPage() {
         body: JSON.stringify({ planType, amount, currency, referralCode: referralCode || null, countryCode: userProfile?.countryCode || null })
       });
       if (!res.ok) throw new Error('Test payment was not accepted');
-      setPaid(true);
-      await refreshProfile();
-      setTimeout(() => navigate('/dashboard'), 2200);
+      await finishPayment(await res.json().catch(() => ({})));
     } catch (error) {
       console.error('Test payment error:', error);
       alert(t('errors.testPaymentFailed'));
@@ -238,8 +241,8 @@ export default function PaymentPage() {
       const user = auth.currentUser;
       const userRef = doc(db, 'users', user.uid);
 
-      const renewalDate = new Date();
-      renewalDate.setFullYear(renewalDate.getFullYear() + 1);
+      // Same end-date rule as the server: renewing while active adds a year to the current end date
+      const renewalDate = nextPlanExpiry(userProfile);
 
       await updateDoc(userRef, {
         planType,
@@ -265,8 +268,7 @@ export default function PaymentPage() {
         createdAt: new Date()
       });
 
-      await refreshProfile();
-      navigate('/dashboard');
+      await finishPayment({ planExpiry: renewalDate });
     } catch (error) {
       console.error('Error saving payment:', error);
       alert(t('errors.paymentRecorded'));
@@ -284,6 +286,11 @@ export default function PaymentPage() {
           <CheckCircle size={72} className="text-green-600 mx-auto mb-4" />
           <h2 className="text-3xl font-bold text-gray-800 mb-2">{t('payment.success')}</h2>
           <p className="text-gray-600 mb-1">{t('payment.active')}</p>
+          {paidUntil && (
+            <p className="text-gray-800 font-semibold mb-1" data-testid="paid-until">
+              {t('payment.activeUntil', { date: formatDate(paidUntil) })}
+            </p>
+          )}
           <p className="text-gray-500 text-sm">{t('payment.taking')}</p>
         </div>
       </div>

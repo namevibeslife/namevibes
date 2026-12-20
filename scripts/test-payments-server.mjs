@@ -192,5 +192,42 @@ check('inactive country returns null', pr.pricing === null);
 pr = await pub('');
 check('list holds only Active priced countries', pr.countries.length === 4 && !pr.countries.some((c) => c.code === 'SA'), JSON.stringify(pr));
 
+
+console.log('renewal: end date after a payment (real verify path)');
+const DAY = 864e5;
+const plusYear = (d) => { const x = new Date(d); x.setFullYear(x.getFullYear() + 1); return x; };
+const near = (a, b, ms = 60000) => Math.abs(new Date(a) - new Date(b)) <= ms;
+let payN = 0;
+async function payRazorpay(uid) {
+  const o = await call(createOrder, uid, { gateway: 'razorpay' });
+  const pid = `pay_renew_${++payN}`;
+  razorpayPayments.set(pid, { id: pid, order_id: o.body.orderId, amount: o.body.amount, currency: o.body.currency, status: 'captured' });
+  return call(verify, uid, { gateway: 'razorpay', razorpay_order_id: o.body.orderId, razorpay_payment_id: pid, razorpay_signature: sign(o.body.orderId, pid) });
+}
+const stored = (uid) => store.get(`users/${uid}`);
+// first purchase
+put('users/rFirst', { countryCode: 'IN' });
+r = await payRazorpay('rFirst');
+check('first purchase: one year from the payment date; returned to the page; planExpiry = renewalDate', r.status === 200 && near(r.body.planExpiry, plusYear(Date.now())) && stored('rFirst').planExpiry === r.body.planExpiry && stored('rFirst').renewalDate === r.body.planExpiry, JSON.stringify(r.body));
+// active with 3 months left
+const end3 = new Date(Date.now() + 91 * DAY).toISOString();
+put('users/rActive', { countryCode: 'IN', planType: 'family', planActive: true, planExpiry: end3, renewalDate: end3 });
+r = await payRazorpay('rActive');
+check('active with 3 months left: one year added to the CURRENT end date (no days lost)', r.status === 200 && stored('rActive').planExpiry === plusYear(end3).toISOString() && stored('rActive').renewalDate === stored('rActive').planExpiry, `${end3} -> ${stored('rActive').planExpiry}`);
+// expired
+const endPast = new Date(Date.now() - 10 * DAY).toISOString();
+put('users/rExpired', { countryCode: 'IN', planType: 'family', planActive: true, planExpiry: endPast, renewalDate: endPast });
+r = await payRazorpay('rExpired');
+check('expired 10 days ago: one year from the payment date, not from the old end date', r.status === 200 && near(stored('rExpired').planExpiry, plusYear(Date.now())), stored('rExpired').planExpiry);
+// two payments in a row
+put('users/rTwice', { countryCode: 'IN' });
+const first = (await payRazorpay('rTwice')).body.planExpiry;
+const second = (await payRazorpay('rTwice')).body.planExpiry;
+check('two payments in a row: the second adds a year to the first end date (two years in total)', near(first, plusYear(Date.now())) && second === plusYear(first).toISOString() && stored('rTwice').planExpiry === second && [...store.keys()].filter((k) => k.startsWith('payments/rTwice_')).length === 2, `${first} -> ${second}`);
+// active flag but no end date counts as not active
+put('users/rNoEnd', { countryCode: 'IN', planType: 'family', planActive: true });
+r = await payRazorpay('rNoEnd');
+check('planActive true but no end date: treated as not active, one year from the payment date', r.status === 200 && near(stored('rNoEnd').planExpiry, plusYear(Date.now())), stored('rNoEnd').planExpiry);
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);
