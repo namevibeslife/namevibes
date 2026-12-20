@@ -1,6 +1,8 @@
 // TEST PAYMENTS ONLY. When the Cloudflare variable TEST_PAYMENTS is "true", a signed-in user can
 // activate a plan without paying, so testers can walk the whole flow. The plan is written here,
 // on the server, so the Firestore security rules stay locked. Remove the variable to switch it off.
+import { nextPlanExpiry } from '../../src/utils/planDates.js';
+
 const API_KEY = 'AIzaSyAkU1zvysoWojve9q9v-jDJWUITbFSnIdc'; // public Firebase web key
 const PLANS = ['family']; // one plan is sold: the NAMASUTRA Annual Plan, stored as 'family'
 
@@ -71,9 +73,13 @@ export async function onRequestPost({ request, env }) {
     const base = `https://firestore.googleapis.com/v1/projects/${account.project_id}/databases/(default)/documents`;
     const auth = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
+    // Same end-date rule as real payments: renewing while active adds a year to the current end date
     const now = new Date();
-    const renewal = new Date(now);
-    renewal.setFullYear(renewal.getFullYear() + 1);
+    const currentRes = await fetch(`${base}/users/${user.localId}`, { headers: auth });
+    if (!currentRes.ok && currentRes.status !== 404) return json({ error: 'Could not read the plan' }, 502);
+    const f = currentRes.ok ? ((await currentRes.json()).fields || {}) : {};
+    const current = { planType: f.planType?.stringValue, planActive: f.planActive?.booleanValue === true, planExpiry: f.planExpiry?.timestampValue };
+    const renewal = nextPlanExpiry(current, now);
     const ts = (d) => ({ timestampValue: d.toISOString() });
     const ref = referralCode ? { stringValue: String(referralCode) } : { nullValue: null };
 
@@ -113,7 +119,7 @@ export async function onRequestPost({ request, env }) {
         }
       })
     });
-    return json({ ok: true });
+    return json({ ok: true, planExpiry: renewal.toISOString() });
   } catch (error) {
     return json({ error: 'Test payment failed' }, 500);
   }

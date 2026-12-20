@@ -1,3 +1,10 @@
+## Renewal and wording fixes - 20 December 2026 (branch `fix/renewal-and-wording`, NOT pushed)
+
+- Early renewal: a payment while the plan is still active adds one year to the CURRENT end date; expired or first purchase = one year from the payment date. planExpiry and renewalDate stay equal. One rule in `src/utils/planDates.js` (`nextPlanExpiry`, `isPlanActive`), used by real payments (`activatePlan` in functions/_lib/server.js, verify.js now returns `planExpiry`), test mode (functions/api/test-activate.js) and mock payments (PaymentPage.jsx). Every payment path now shows the success screen with "Active until <date>", then the dashboard.
+- A plan with planActive true but no end date is no longer active.
+- Settings "Sign Out & Clear This Device": wording now says this device only (keys settings.clearHint, confirmSignOutAll, signedOutAll, all six languages; new key payment.activeUntil).
+- Tests: `node scripts/test-renewal.mjs` (15), renewal cases in `scripts/test-payments-server.mjs`, `scripts/test-renewal-ui.mjs` (mock build). Live-build comparison with main: real changes only in the main bundle (plan rule, English text), the payment page and a new small `plan` chunk; other changed files only have renamed short names or file references.
+
 ## Working rules (from the owner)
 
 - The owner is not a coder: use simple words.

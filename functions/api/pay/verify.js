@@ -88,9 +88,9 @@ export async function onRequestPost({ request, env }) {
       return json({ error: result.error }, result.status);
     }
 
-    await activatePlan(db, { uid: who.uid, email: who.email, order, gateway: order.gateway, transactionId: result.transactionId });
+    const planExpiry = await activatePlan(db, { uid: who.uid, email: who.email, order, gateway: order.gateway, transactionId: result.transactionId });
     await db.patch(`paymentOrders/${orderId}`, { status: 'paid', paidAt: new Date(), transactionId: result.transactionId });
-    return json({ ok: true });
+    return json({ ok: true, planExpiry: planExpiry.toISOString() });
   } catch (error) {
     // Money may have moved but we could not finish: leave the order claimable so a retry can complete it
     try { if (db) await db.patch(`paymentOrders/${orderId}`, { status: 'created', lastError: 'server error' }); } catch { /* ignore */ }

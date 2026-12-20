@@ -327,7 +327,8 @@
     "loadingPaypal": "Loading PayPal...",
     "cancel": "Cancel Payment",
     "processing": "Processing...",
-    "payRazorpay": "Pay with Razorpay"
+    "payRazorpay": "Pay with Razorpay",
+    "activeUntil": "Active until {{date}}"
   },
   "nav": {
     "backToDashboard": "Back to Dashboard",
@@ -394,15 +395,15 @@
     "noAnalyses": "No analyses yet. Start by analyzing a name!"
   },
   "settings": {
-    "confirmSignOutAll": "This will sign you out from all devices. Continue?",
-    "signedOutAll": "✅ Signed out from all devices successfully!",
+    "confirmSignOutAll": "This will clear this app's data on this device and sign you out of this device only. Continue?",
+    "signedOutAll": "✅ This device is cleared and signed out. Other devices stay signed in.",
     "title": "Account Settings",
     "email": "Email",
     "signOut": "Sign Out",
     "signOutDeviceHint": "Sign out from this device only.",
     "signOutDevice": "Sign Out This Device",
     "clearTitle": "Sign Out & Clear This Device",
-    "clearHint": "Clear all cached data and sign out from all devices where you're logged in. You'll need to sign in again on all devices.",
+    "clearHint": "Clears this app's saved data on this device and signs you out of this device only. Other phones or computers where you are signed in stay signed in.",
     "warning": "Warning: This action cannot be undone",
     "warningText": "This will clear all browser data, cookies, and cache. You'll be signed out immediately.",
     "clearing": "Clearing...",
