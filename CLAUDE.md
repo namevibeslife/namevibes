@@ -1,9 +1,10 @@
-## Renewal and wording fixes - 20 December 2026 (branch `fix/renewal-and-wording`, NOT pushed)
+## Plan renewal, no-end-date rule, sign-out wording - LIVE since 20 December 2026
 
-- Early renewal: a payment while the plan is still active adds one year to the CURRENT end date; expired or first purchase = one year from the payment date. planExpiry and renewalDate stay equal. One rule in `src/utils/planDates.js` (`nextPlanExpiry`, `isPlanActive`), used by real payments (`activatePlan` in functions/_lib/server.js, verify.js now returns `planExpiry`), test mode (functions/api/test-activate.js) and mock payments (PaymentPage.jsx). Every payment path now shows the success screen with "Active until <date>", then the dashboard.
-- A plan with planActive true but no end date is no longer active.
-- Settings "Sign Out & Clear This Device": wording now says this device only (keys settings.clearHint, confirmSignOutAll, signedOutAll, all six languages; new key payment.activeUntil).
-- Tests: `node scripts/test-renewal.mjs` (15), renewal cases in `scripts/test-payments-server.mjs`, `scripts/test-renewal-ui.mjs` (mock build). Live-build comparison with main: real changes only in the main bundle (plan rule, English text), the payment page and a new small `plan` chunk; other changed files only have renamed short names or file references.
+- Renewal rule: a payment made while the plan is still active extends it by one year FROM THE CURRENT END DATE (no days lost). Expired or first purchase: one year from the payment date. planExpiry and renewalDate are always the same date. One rule in `src/utils/planDates.js`, used by real payments (functions/_lib/server.js `activatePlan`), test mode (functions/api/test-activate.js) and mock payments (PaymentPage.jsx). After paying, every path shows "Active until <date>", then the dashboard.
+- No-end-date rule: a user record with planActive true but no end date is NOT active (paid pages send the user to Pricing).
+- Settings "Sign Out & Clear This Device" now says it signs out this device only (all six languages). Other devices stay signed in.
+- Release: merge commit b34ad5e (contains a75c8aa). Production serves `index-d8687538.js` (Cloudflare deployment e8c0f760). Rollback target: `index-8e1cac1d.js` from e973ce7 (deployment d96c3df6), or `git revert -m 1 b34ad5e`.
+- Tests: `node scripts/test-renewal.mjs`, renewal cases in `scripts/test-payments-server.mjs`, `scripts/test-renewal-ui.mjs` (mock build). Known flaky step (also on main): the merch browser test's sign-in-page language picker check fails about 1 run in 3.
 
 ## Working rules (from the owner)
 
@@ -33,9 +34,11 @@
 
 ## Open items (20 December 2026)
 
-- Translations of the new card (hi, ta, te, kn, ml) are machine first-pass: native-speaker review pending.
+- TEST_PAYMENTS is still "true" in Cloudflare: anyone can activate a plan free with the test button. It must be switched off at launch (owner, in the Cloudflare dashboard).
+- Razorpay live keys pending (owner adds them in the Cloudflare dashboard only).
+- Not built: a Cancel button / cancel record (nothing renews automatically, so nobody is charged again) and reminders before a plan ends.
+- Translations of the new card and wording (hi, ta, te, kn, ml) are machine first-pass: native-speaker review pending.
 - Previews show USD because /api/geo and /api/pricing are blocked in mock mode (by design).
-- Razorpay live keys pending.
 - The Vercel integration still builds this repo (projects namevibes and namevibes-whi6, *.vercel.app only; no live domain uses Vercel). Disconnect it if unused.
 
 ## Full-site test pass and fixes - 12 December 2026 (live since 20 December 2026, commit 18646e6)
