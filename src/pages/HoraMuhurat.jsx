@@ -7,6 +7,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { formatClock } from '../i18n/format';
 import LunarDayCard from '../components/LunarDayCard';
+import NakshatraFinder from '../components/NakshatraFinder';
 
 const GREEN = '#105717';
 
@@ -236,6 +237,8 @@ export default function HoraMuhurat() {
               sunrise={data.sunrise}
               nextSunrise={data.nextSunrise}
             />
+
+            <NakshatraFinder tz={tz} placeName={placeName} />
 
             {viewingToday && curHora >= 0 && (
               <Card className="text-center">

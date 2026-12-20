@@ -1,0 +1,111 @@
+// Writes the "finder" block (Find a Nakshatra / My Birth Star on the Hora & Muhurat page) into src/locales/<code>.json
+// for all six languages. Idempotent. Star names are NOT here: they reuse lunar.nakshatra.* (see build-lunar-locale.mjs).
+// Hindi/Tamil/Telugu/Kannada/Malayalam are FIRST-PASS translations that need a native-speaker review.
+import fs from 'node:fs';
+
+const L = {
+  en: {
+    title: 'Find a Nakshatra',
+    intro: 'Pick a star and a month to see every date and time the Moon is in that star, for the selected place.',
+    starLabel: 'Star (Nakshatra)', monthLabel: 'Month', yearLabel: 'Year', next12: 'Next 12 months',
+    myStar: 'My Birth Star',
+    needBirth: 'Add your birth details in DiarySUTRA to use your birth star', needBirthLink: 'Open DiarySUTRA',
+    needTime: 'Your birth time is not saved, so your birth star cannot be known exactly. Add the time in DiarySUTRA, or pick your star from the list.',
+    loadFailed: 'Could not read your birth details. Please try again, or pick your star from the list.',
+    birthStarIs: 'Your birth star: {{name}}', nextThree: 'Next 3 dates',
+    birthPrivacy: 'Your birth details stay on this device and in your own diary. Nothing new is sent anywhere.',
+    from: 'From', to: 'To', today: 'Running now', touches: 'Dates touched',
+    none: 'This star does not come in this period.', working: 'Working out the dates...',
+    error: 'Something went wrong while working out the dates. Please try another month.',
+    forPlace: 'Times shown for {{place}}.',
+    method: 'Worked out from the position of the Moon with the Lahiri ayanamsa, the same way as the Tithi and Nakshatra card. A star can begin in the month before or end in the month after; those are shown with their real dates. Printed panchangs can differ by a few minutes.',
+  },
+  hi: {
+    title: 'नक्षत्र खोजें',
+    intro: 'एक नक्षत्र और एक महीना चुनें। चुने हुए स्थान के लिए चंद्रमा उस नक्षत्र में जिन तारीखों और समयों पर रहता है, वे सब दिखेंगे।',
+    starLabel: 'नक्षत्र', monthLabel: 'महीना', yearLabel: 'वर्ष', next12: 'अगले 12 महीने',
+    myStar: 'मेरा जन्म नक्षत्र',
+    needBirth: 'अपना जन्म नक्षत्र देखने के लिए DiarySUTRA में जन्म विवरण जोड़ें', needBirthLink: 'DiarySUTRA खोलें',
+    needTime: 'आपके जन्म का समय सहेजा नहीं है, इसलिए जन्म नक्षत्र ठीक-ठीक नहीं बताया जा सकता। DiarySUTRA में समय जोड़ें, या सूची से अपना नक्षत्र चुनें।',
+    loadFailed: 'आपका जन्म विवरण पढ़ा नहीं जा सका। कृपया फिर कोशिश करें, या सूची से अपना नक्षत्र चुनें।',
+    birthStarIs: 'आपका जन्म नक्षत्र: {{name}}', nextThree: 'अगली 3 तारीखें',
+    birthPrivacy: 'आपका जन्म विवरण इसी डिवाइस पर और आपकी अपनी डायरी में रहता है। कहीं नया कुछ नहीं भेजा जाता।',
+    from: 'से', to: 'तक', today: 'अभी चल रहा है', touches: 'जिन तारीखों को छूता है',
+    none: 'इस अवधि में यह नक्षत्र नहीं आता।', working: 'तारीखें निकाली जा रही हैं...',
+    error: 'तारीखें निकालते समय कुछ गड़बड़ हुई। कृपया कोई और महीना चुनें।',
+    forPlace: 'समय {{place}} के लिए दिखाए गए हैं।',
+    method: 'लाहिरी अयनांश के साथ चंद्रमा की स्थिति से गणना की गई, तिथि और नक्षत्र कार्ड की तरह ही। कोई नक्षत्र पिछले महीने में शुरू या अगले महीने में समाप्त हो सकता है; उन्हें उनकी असली तारीखों के साथ दिखाया गया है। छपे पंचांगों में कुछ मिनट का अंतर हो सकता है।',
+  },
+  ta: {
+    title: 'நட்சத்திரத்தைத் தேடுங்கள்',
+    intro: 'ஒரு நட்சத்திரத்தையும் ஒரு மாதத்தையும் தேர்ந்தெடுங்கள். தேர்ந்தெடுத்த இடத்திற்கு சந்திரன் அந்த நட்சத்திரத்தில் இருக்கும் எல்லா தேதிகளும் நேரங்களும் காட்டப்படும்.',
+    starLabel: 'நட்சத்திரம்', monthLabel: 'மாதம்', yearLabel: 'ஆண்டு', next12: 'அடுத்த 12 மாதங்கள்',
+    myStar: 'என் ஜன்ம நட்சத்திரம்',
+    needBirth: 'உங்கள் ஜன்ம நட்சத்திரத்தைப் பயன்படுத்த DiarySUTRA-வில் பிறப்பு விவரங்களைச் சேர்க்கவும்', needBirthLink: 'DiarySUTRA-வைத் திறக்கவும்',
+    needTime: 'உங்கள் பிறந்த நேரம் சேமிக்கப்படவில்லை, அதனால் ஜன்ம நட்சத்திரத்தைத் துல்லியமாக அறிய முடியாது. DiarySUTRA-வில் நேரத்தைச் சேர்க்கவும், அல்லது பட்டியலிலிருந்து தேர்ந்தெடுக்கவும்.',
+    loadFailed: 'உங்கள் பிறப்பு விவரங்களைப் படிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும், அல்லது பட்டியலிலிருந்து நட்சத்திரத்தைத் தேர்ந்தெடுக்கவும்.',
+    birthStarIs: 'உங்கள் ஜன்ம நட்சத்திரம்: {{name}}', nextThree: 'அடுத்த 3 தேதிகள்',
+    birthPrivacy: 'உங்கள் பிறப்பு விவரங்கள் இந்தச் சாதனத்திலும் உங்கள் சொந்த நாட்குறிப்பிலும் மட்டுமே இருக்கும். புதிதாக எங்கும் அனுப்பப்படாது.',
+    from: 'தொடக்கம்', to: 'முடிவு', today: 'இப்போது நடப்பில்', touches: 'தொடும் தேதிகள்',
+    none: 'இந்தக் காலத்தில் இந்த நட்சத்திரம் வராது.', working: 'தேதிகள் கணக்கிடப்படுகின்றன...',
+    error: 'தேதிகளைக் கணக்கிடும்போது ஏதோ தவறு நடந்தது. வேறு மாதத்தை முயற்சிக்கவும்.',
+    forPlace: 'நேரங்கள் {{place}} க்காகக் காட்டப்படுகின்றன.',
+    method: 'லாஹிரி அயனாம்சத்துடன் சந்திரனின் நிலையிலிருந்து கணக்கிடப்பட்டது, திதி மற்றும் நட்சத்திர அட்டையைப் போலவே. ஒரு நட்சத்திரம் முந்தைய மாதத்தில் தொடங்கலாம் அல்லது அடுத்த மாதத்தில் முடியலாம்; அவை அவற்றின் உண்மையான தேதிகளுடன் காட்டப்படும். அச்சிட்ட பஞ்சாங்கங்களில் சில நிமிட வேறுபாடு இருக்கலாம்.',
+  },
+  te: {
+    title: 'నక్షత్రాన్ని వెతకండి',
+    intro: 'ఒక నక్షత్రాన్ని, ఒక నెలను ఎంచుకోండి. ఎంచుకున్న ప్రదేశానికి చంద్రుడు ఆ నక్షత్రంలో ఉండే అన్ని తేదీలు, సమయాలు కనిపిస్తాయి.',
+    starLabel: 'నక్షత్రం', monthLabel: 'నెల', yearLabel: 'సంవత్సరం', next12: 'తదుపరి 12 నెలలు',
+    myStar: 'నా జన్మ నక్షత్రం',
+    needBirth: 'మీ జన్మ నక్షత్రాన్ని ఉపయోగించడానికి DiarySUTRAలో జనన వివరాలను జోడించండి', needBirthLink: 'DiarySUTRA తెరవండి',
+    needTime: 'మీ పుట్టిన సమయం సేవ్ కాలేదు, కాబట్టి జన్మ నక్షత్రాన్ని ఖచ్చితంగా చెప్పలేము. DiarySUTRAలో సమయాన్ని జోడించండి, లేదా జాబితా నుండి మీ నక్షత్రాన్ని ఎంచుకోండి.',
+    loadFailed: 'మీ జనన వివరాలను చదవలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి, లేదా జాబితా నుండి మీ నక్షత్రాన్ని ఎంచుకోండి.',
+    birthStarIs: 'మీ జన్మ నక్షత్రం: {{name}}', nextThree: 'తదుపరి 3 తేదీలు',
+    birthPrivacy: 'మీ జనన వివరాలు ఈ పరికరంలో, మీ స్వంత డైరీలో మాత్రమే ఉంటాయి. కొత్తగా ఎక్కడికీ పంపబడవు.',
+    from: 'నుండి', to: 'వరకు', today: 'ఇప్పుడు నడుస్తోంది', touches: 'తాకే తేదీలు',
+    none: 'ఈ కాలంలో ఈ నక్షత్రం రాదు.', working: 'తేదీలను లెక్కిస్తున్నాము...',
+    error: 'తేదీలను లెక్కించడంలో ఏదో తప్పు జరిగింది. దయచేసి మరో నెలను ప్రయత్నించండి.',
+    forPlace: 'సమయాలు {{place}} కోసం చూపబడ్డాయి.',
+    method: 'లాహిరి అయనాంశతో చంద్రుని స్థానం నుండి లెక్కించబడింది, తిథి మరియు నక్షత్ర కార్డ్‌లో లాగానే. ఒక నక్షత్రం ముందు నెలలో మొదలై లేదా తర్వాతి నెలలో ముగియవచ్చు; వాటిని నిజమైన తేదీలతో చూపిస్తాము. ముద్రిత పంచాంగాలలో కొన్ని నిమిషాల తేడా ఉండవచ్చు.',
+  },
+  kn: {
+    title: 'ನಕ್ಷತ್ರವನ್ನು ಹುಡುಕಿ',
+    intro: 'ಒಂದು ನಕ್ಷತ್ರ ಮತ್ತು ಒಂದು ತಿಂಗಳನ್ನು ಆರಿಸಿ. ಆಯ್ದ ಸ್ಥಳಕ್ಕೆ ಚಂದ್ರನು ಆ ನಕ್ಷತ್ರದಲ್ಲಿರುವ ಎಲ್ಲಾ ದಿನಾಂಕ ಮತ್ತು ಸಮಯಗಳು ಕಾಣಿಸುತ್ತವೆ.',
+    starLabel: 'ನಕ್ಷತ್ರ', monthLabel: 'ತಿಂಗಳು', yearLabel: 'ವರ್ಷ', next12: 'ಮುಂದಿನ 12 ತಿಂಗಳು',
+    myStar: 'ನನ್ನ ಜನ್ಮ ನಕ್ಷತ್ರ',
+    needBirth: 'ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರವನ್ನು ಬಳಸಲು DiarySUTRA ದಲ್ಲಿ ಜನ್ಮ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ', needBirthLink: 'DiarySUTRA ತೆರೆಯಿರಿ',
+    needTime: 'ನಿಮ್ಮ ಹುಟ್ಟಿದ ಸಮಯ ಉಳಿಸಿಲ್ಲ, ಆದ್ದರಿಂದ ಜನ್ಮ ನಕ್ಷತ್ರವನ್ನು ನಿಖರವಾಗಿ ಹೇಳಲಾಗದು. DiarySUTRA ದಲ್ಲಿ ಸಮಯ ಸೇರಿಸಿ, ಅಥವಾ ಪಟ್ಟಿಯಿಂದ ನಿಮ್ಮ ನಕ್ಷತ್ರವನ್ನು ಆರಿಸಿ.',
+    loadFailed: 'ನಿಮ್ಮ ಜನ್ಮ ವಿವರಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಪಟ್ಟಿಯಿಂದ ನಿಮ್ಮ ನಕ್ಷತ್ರವನ್ನು ಆರಿಸಿ.',
+    birthStarIs: 'ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ: {{name}}', nextThree: 'ಮುಂದಿನ 3 ದಿನಾಂಕಗಳು',
+    birthPrivacy: 'ನಿಮ್ಮ ಜನ್ಮ ವಿವರಗಳು ಈ ಸಾಧನದಲ್ಲಿ ಮತ್ತು ನಿಮ್ಮ ಸ್ವಂತ ಡೈರಿಯಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. ಹೊಸದಾಗಿ ಎಲ್ಲಿಗೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.',
+    from: 'ಇಂದ', to: 'ವರೆಗೆ', today: 'ಈಗ ನಡೆಯುತ್ತಿದೆ', touches: 'ಸ್ಪರ್ಶಿಸುವ ದಿನಾಂಕಗಳು',
+    none: 'ಈ ಅವಧಿಯಲ್ಲಿ ಈ ನಕ್ಷತ್ರ ಬರುವುದಿಲ್ಲ.', working: 'ದಿನಾಂಕಗಳನ್ನು ಲೆಕ್ಕಹಾಕಲಾಗುತ್ತಿದೆ...',
+    error: 'ದಿನಾಂಕಗಳನ್ನು ಲೆಕ್ಕಹಾಕುವಾಗ ಏನೋ ತಪ್ಪಾಯಿತು. ದಯವಿಟ್ಟು ಬೇರೆ ತಿಂಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ.',
+    forPlace: 'ಸಮಯಗಳನ್ನು {{place}} ಗಾಗಿ ತೋರಿಸಲಾಗಿದೆ.',
+    method: 'ಲಾಹಿರಿ ಅಯನಾಂಶದೊಂದಿಗೆ ಚಂದ್ರನ ಸ್ಥಾನದಿಂದ ಲೆಕ್ಕಹಾಕಲಾಗಿದೆ, ತಿಥಿ ಮತ್ತು ನಕ್ಷತ್ರ ಕಾರ್ಡ್‌ನಂತೆಯೇ. ಒಂದು ನಕ್ಷತ್ರ ಹಿಂದಿನ ತಿಂಗಳಲ್ಲಿ ಆರಂಭವಾಗಬಹುದು ಅಥವಾ ಮುಂದಿನ ತಿಂಗಳಲ್ಲಿ ಮುಗಿಯಬಹುದು; ಅವುಗಳನ್ನು ನಿಜವಾದ ದಿನಾಂಕಗಳೊಂದಿಗೆ ತೋರಿಸಲಾಗುತ್ತದೆ. ಮುದ್ರಿತ ಪಂಚಾಂಗಗಳಲ್ಲಿ ಕೆಲವು ನಿಮಿಷಗಳ ವ್ಯತ್ಯಾಸ ಇರಬಹುದು.',
+  },
+  ml: {
+    title: 'നക്ഷത്രം കണ്ടെത്തുക',
+    intro: 'ഒരു നക്ഷത്രവും ഒരു മാസവും തിരഞ്ഞെടുക്കുക. തിരഞ്ഞെടുത്ത സ്ഥലത്ത് ചന്ദ്രൻ ആ നക്ഷത്രത്തിൽ വരുന്ന എല്ലാ തീയതികളും സമയങ്ങളും കാണാം.',
+    starLabel: 'നക്ഷത്രം', monthLabel: 'മാസം', yearLabel: 'വർഷം', next12: 'അടുത്ത 12 മാസം',
+    myStar: 'എന്റെ ജന്മനക്ഷത്രം',
+    needBirth: 'നിങ്ങളുടെ ജന്മനക്ഷത്രം ഉപയോഗിക്കാൻ DiarySUTRA-യിൽ ജനന വിവരങ്ങൾ ചേർക്കുക', needBirthLink: 'DiarySUTRA തുറക്കുക',
+    needTime: 'നിങ്ങളുടെ ജനന സമയം സേവ് ചെയ്തിട്ടില്ല, അതിനാൽ ജന്മനക്ഷത്രം കൃത്യമായി പറയാനാകില്ല. DiarySUTRA-യിൽ സമയം ചേർക്കുക, അല്ലെങ്കിൽ പട്ടികയിൽ നിന്ന് നക്ഷത്രം തിരഞ്ഞെടുക്കുക.',
+    loadFailed: 'നിങ്ങളുടെ ജനന വിവരങ്ങൾ വായിക്കാനായില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ പട്ടികയിൽ നിന്ന് നക്ഷത്രം തിരഞ്ഞെടുക്കുക.',
+    birthStarIs: 'നിങ്ങളുടെ ജന്മനക്ഷത്രം: {{name}}', nextThree: 'അടുത്ത 3 തീയതികൾ',
+    birthPrivacy: 'നിങ്ങളുടെ ജനന വിവരങ്ങൾ ഈ ഉപകരണത്തിലും നിങ്ങളുടെ സ്വന്തം ഡയറിയിലും മാത്രമേ ഉണ്ടാകൂ. പുതുതായി ഒരിടത്തേക്കും അയയ്ക്കില്ല.',
+    from: 'മുതൽ', to: 'വരെ', today: 'ഇപ്പോൾ നടക്കുന്നു', touches: 'ഉൾപ്പെടുന്ന തീയതികൾ',
+    none: 'ഈ കാലയളവിൽ ഈ നക്ഷത്രം വരുന്നില്ല.', working: 'തീയതികൾ കണക്കാക്കുന്നു...',
+    error: 'തീയതികൾ കണക്കാക്കുമ്പോൾ എന്തോ പിഴവ് സംഭവിച്ചു. ദയവായി മറ്റൊരു മാസം പരീക്ഷിക്കുക.',
+    forPlace: 'സമയങ്ങൾ {{place}} നായി കാണിച്ചിരിക്കുന്നു.',
+    method: 'ലാഹിരി അയനാംശം ഉപയോഗിച്ച് ചന്ദ്രന്റെ സ്ഥാനത്തിൽ നിന്ന് കണക്കാക്കിയത്, തിഥി, നക്ഷത്ര കാർഡിലെ അതേ രീതിയിൽ. ഒരു നക്ഷത്രം മുൻ മാസത്തിൽ തുടങ്ങുകയോ അടുത്ത മാസത്തിൽ അവസാനിക്കുകയോ ചെയ്യാം; അവ യഥാർത്ഥ തീയതികളോടെ കാണിക്കും. അച്ചടിച്ച പഞ്ചാംഗങ്ങളിൽ ഏതാനും മിനിറ്റിന്റെ വ്യത്യാസം വരാം.',
+  },
+};
+
+for (const [code, block] of Object.entries(L)) {
+  const file = new URL(`../src/locales/${code}.json`, import.meta.url);
+  const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+  json.finder = block;
+  fs.writeFileSync(file, JSON.stringify(json, null, 2).replace(/\n/g, '\r\n') + '\r\n');
+  console.log('wrote finder block to', code, Object.keys(block).length, 'keys');
+}

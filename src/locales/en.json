@@ -1566,5 +1566,30 @@
       "26": "Uttara Bhadrapada",
       "27": "Revati"
     }
+  },
+  "finder": {
+    "title": "Find a Nakshatra",
+    "intro": "Pick a star and a month to see every date and time the Moon is in that star, for the selected place.",
+    "starLabel": "Star (Nakshatra)",
+    "monthLabel": "Month",
+    "yearLabel": "Year",
+    "next12": "Next 12 months",
+    "myStar": "My Birth Star",
+    "needBirth": "Add your birth details in DiarySUTRA to use your birth star",
+    "needBirthLink": "Open DiarySUTRA",
+    "needTime": "Your birth time is not saved, so your birth star cannot be known exactly. Add the time in DiarySUTRA, or pick your star from the list.",
+    "loadFailed": "Could not read your birth details. Please try again, or pick your star from the list.",
+    "birthStarIs": "Your birth star: {{name}}",
+    "nextThree": "Next 3 dates",
+    "birthPrivacy": "Your birth details stay on this device and in your own diary. Nothing new is sent anywhere.",
+    "from": "From",
+    "to": "To",
+    "today": "Running now",
+    "touches": "Dates touched",
+    "none": "This star does not come in this period.",
+    "working": "Working out the dates...",
+    "error": "Something went wrong while working out the dates. Please try another month.",
+    "forPlace": "Times shown for {{place}}.",
+    "method": "Worked out from the position of the Moon with the Lahiri ayanamsa, the same way as the Tithi and Nakshatra card. A star can begin in the month before or end in the month after; those are shown with their real dates. Printed panchangs can differ by a few minutes."
   }
 }
